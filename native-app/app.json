@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "CookForever 🥦",
+    "slug": "cookforever-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "cookforever",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F7F8F3"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "android": {
+      "package": "pl.cookforever.mobile",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F7F8F3"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "pl.cookforever.mobile",
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-secure-store"
+    ],
+    "updates": {
+      "enabled": false
+    },
+    "runtimeVersion": "1.0.0",
+    "extra": {
+      "websiteUrl": "https://cookforever-pl.vercel.app"
+    }
+  }
+}
