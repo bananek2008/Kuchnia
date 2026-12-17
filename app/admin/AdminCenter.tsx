@@ -47,6 +47,7 @@ function RecipeEditor({recipe,categories,onClose}:{recipe:Recipe|null;categories
 
 export default function AdminCenter({categories,recipes,email}:{categories:Category[];recipes:Recipe[];email:string}){
   const [tab,setTab]=useState<Tab>("overview");
+  const [centerOpen,setCenterOpen]=useState(false);
   const [editing,setEditing]=useState<Recipe|null>(null);
   const [creating,setCreating]=useState(false);
   const [search,setSearch]=useState("");
@@ -59,6 +60,20 @@ export default function AdminCenter({categories,recipes,email}:{categories:Categ
     {id:"overview",label:"Pulpit",icon:LayoutDashboard},{id:"recipes",label:"Przepisy",icon:BookOpen},
     {id:"categories",label:"Kategorie",icon:FolderOpen},{id:"settings",label:"Ustawienia",icon:Settings2}
   ];
+  if (!centerOpen) {
+    return <main className="cf-admin-launch">
+      <header className="cf-admin-topbar"><Brand/><div className="cf-admin-user"><div className="cf-user-avatar">A</div><div><b>Administrator</b><small>{email}</small></div><button className="cf-logout-button" type="button" onClick={async()=>{const {authClient}=await import("@/lib/auth-client");await authClient.signOut();window.location.href="/";}}>Wyloguj</button></div></header>
+      <section className="cf-launch-card">
+        <span className="cf-launch-icon"><LayoutDashboard size={27}/></span>
+        <span className="cf-eyebrow">COOKFOREVER / ADMINISTRACJA</span>
+        <h1>Centrum zarządzania</h1>
+        <p>Wszystkie narzędzia do zarządzania przepisami, kategoriami i ustawieniami w jednym miejscu.</p>
+        <button className="cf-primary-button" type="button" onClick={()=>setCenterOpen(true)}>Otwórz centrum <ChevronRight size={17}/></button>
+        <a href="/" className="cf-launch-back">Wróć na stronę główną</a>
+      </section>
+    </main>;
+  }
+
   return <div className="cf-admin-shell">
     <header className="cf-admin-topbar"><Brand/><div className="cf-admin-user"><div className="cf-user-avatar">A</div><div><b>Administrator</b><small>{email}</small></div><button className="cf-logout-button" type="button" onClick={async()=>{const {authClient}=await import("@/lib/auth-client");await authClient.signOut();window.location.href="/";}}>Wyloguj</button></div></header>
     <div className="cf-admin-layout"><aside className="cf-sidebar"><div className="cf-sidebar-title">CENTRUM ZARZĄDZANIA</div><nav>{tabs.map(item=>{const Icon=item.icon;return <button key={item.id} className={tab===item.id?"active":""} onClick={()=>{setTab(item.id);setCreating(false);setEditing(null);}}><Icon size={18}/><span>{item.label}</span>{tab===item.id&&<ChevronRight size={15} className="cf-tab-arrow"/>}</button>;})}</nav><div className="cf-sidebar-bottom"><ShieldCheck size={17}/><span>Bezpieczna sesja administratora</span></div></aside>
