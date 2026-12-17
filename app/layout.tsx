@@ -11,9 +11,9 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    icon: [{ url: "/cookforever-logo.webp", type: "image/webp" }],
-    apple: "/cookforever-logo.webp",
-    shortcut: "/cookforever-logo.webp",
+    icon: [{ url: "/api/site-assets/app-icon" }],
+    apple: [{ url: "/api/site-assets/app-icon" }],
+    shortcut: [{ url: "/api/site-assets/app-icon" }],
   },
 };
 
