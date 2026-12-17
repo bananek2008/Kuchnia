@@ -5,6 +5,7 @@ export const sql = postgres(url ?? "postgres://placeholder:placeholder@localhost
 
 let initialized: Promise<void> | undefined;
 export function ensureSchema() {
+  if (!url) throw new Error("Neon nie jest jeszcze podłączony: brak DATABASE_URL w zmiennych Vercel.");
   initialized ??= (async () => {
     await sql`CREATE TABLE IF NOT EXISTS categories (
       id BIGSERIAL PRIMARY KEY, name TEXT NOT NULL UNIQUE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
