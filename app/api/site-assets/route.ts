@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ensureSchema, sql } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-const DEFAULT_LOGO = "/cookforever-logo.svg";
+const DEFAULT_LOGO = "/cookforever-logo.webp";
 
 export async function GET(request: Request) {
   try {
