@@ -1,54 +1,8 @@
 "use server";
-
-import { auth } from "@/auth";
-import { ensureSchema, sql } from "@/lib/db";
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-
-async function requireAdmin() {
-  const session = await auth();
-  if (session?.user?.email?.toLowerCase() !== "bartoszekyt79@gmail.com") redirect("/logowanie");
-}
-
-export async function addCategory(formData: FormData) {
-  await requireAdmin(); await ensureSchema();
-  const name = String(formData.get("name") ?? "").trim();
-  if (!name) return;
-  await sql`INSERT INTO categories (name) VALUES (${name}) ON CONFLICT (name) DO NOTHING`;
-  revalidatePath("/admin");
-}
-
-export async function deleteCategory(formData: FormData) {
-  await requireAdmin(); await ensureSchema();
-  const id = Number(formData.get("id"));
-  if (Number.isSafeInteger(id)) await sql`DELETE FROM categories WHERE id=${id}`;
-  revalidatePath("/admin");
-}
-
-export async function addRecipe(formData: FormData) {
-  await requireAdmin(); await ensureSchema();
-  const title = String(formData.get("title") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
-  const ingredients = String(formData.get("ingredients") ?? "").trim();
-  const steps = String(formData.get("steps") ?? "").trim();
-  const category = String(formData.get("category") ?? "");
-  if (!title || !ingredients || !steps) return;
-  const categoryId = category ? Number(category) : null;
-  await sql`INSERT INTO recipes (title, description, ingredients, steps, category_id)
-    VALUES (${title}, ${description}, ${ingredients}, ${steps}, ${categoryId})`;
-  revalidatePath("/admin"); revalidatePath("/");
-}
-
-export async function toggleRecipe(formData: FormData) {
-  await requireAdmin(); await ensureSchema();
-  const id = Number(formData.get("id"));
-  if (Number.isSafeInteger(id)) await sql`UPDATE recipes SET published = NOT published WHERE id=${id}`;
-  revalidatePath("/admin"); revalidatePath("/");
-}
-
-export async function deleteRecipe(formData: FormData) {
-  await requireAdmin(); await ensureSchema();
-  const id = Number(formData.get("id"));
-  if (Number.isSafeInteger(id)) await sql`DELETE FROM recipes WHERE id=${id}`;
-  revalidatePath("/admin"); revalidatePath("/");
-}
+import {auth} from "@/lib/auth";import {ensureSchema,sql} from "@/lib/db";import {headers} from "next/headers";import {revalidatePath} from "next/cache";import {redirect} from "next/navigation";
+async function requireAdmin(){const s=await auth.api.getSession({headers:await headers()});if(s?.user?.email?.toLowerCase()!=="bartoszekyt79@gmail.com"||(s.user as {role?:string}).role!=="admin")redirect("/logowanie");}
+export async function addCategory(d:FormData){await requireAdmin();await ensureSchema();const n=String(d.get("name")??"").trim();if(!n)return;await sql`INSERT INTO categories(name) VALUES(${n}) ON CONFLICT(name) DO NOTHING`;revalidatePath("/admin");}
+export async function deleteCategory(d:FormData){await requireAdmin();await ensureSchema();const id=Number(d.get("id"));if(Number.isSafeInteger(id)&&id>0)await sql`DELETE FROM categories WHERE id=${id}`;revalidatePath("/admin");}
+export async function addRecipe(d:FormData){await requireAdmin();await ensureSchema();const title=String(d.get("title")??"").trim(),description=String(d.get("description")??"").trim(),ingredients=String(d.get("ingredients")??"").trim(),steps=String(d.get("steps")??"").trim(),category=String(d.get("category")??"");if(!title||!ingredients||!steps)return;const categoryId=category?Number(category):null;await sql`INSERT INTO recipes(title,description,ingredients,steps,category_id) VALUES(${title},${description},${ingredients},${steps},${categoryId})`;revalidatePath("/admin");revalidatePath("/");}
+export async function toggleRecipe(d:FormData){await requireAdmin();await ensureSchema();const id=Number(d.get("id"));if(Number.isSafeInteger(id)&&id>0)await sql`UPDATE recipes SET published=NOT published WHERE id=${id}`;revalidatePath("/admin");revalidatePath("/");}
+export async function deleteRecipe(d:FormData){await requireAdmin();await ensureSchema();const id=Number(d.get("id"));if(Number.isSafeInteger(id)&&id>0)await sql`DELETE FROM recipes WHERE id=${id}`;revalidatePath("/admin");revalidatePath("/");}
