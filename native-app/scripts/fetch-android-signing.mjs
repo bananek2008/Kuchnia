@@ -27,24 +27,36 @@ if (typeof oidcPayload.value !== "string" || !oidcPayload.value) {
   throw new Error("GitHub Actions returned an empty OIDC token.");
 }
 
-const signingResponse = await fetch(endpoint, {
-  method: "POST",
-  headers: {
-    Authorization: "Bearer " + oidcPayload.value,
-    "Content-Type": "application/json"
-  },
-  body: "{}",
-  cache: "no-store"
-});
+let signingPayload;
+let lastStatus = 0;
+for (let attempt = 1; attempt <= 18; attempt++) {
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + oidcPayload.value,
+      "Content-Type": "application/json"
+    },
+    body: "{}",
+    cache: "no-store"
+  });
+  lastStatus = response.status;
+  signingPayload = await response.json().catch(() => ({}));
+  if (response.ok) break;
 
-const signingPayload = await signingResponse.json().catch(() => ({}));
-if (!signingResponse.ok) {
-  throw new Error(
-    "CookForever signing endpoint returned HTTP " +
-      signingResponse.status +
-      ": " +
-      (signingPayload.error ?? "unknown error")
-  );
+  if (![404, 503].includes(response.status) || attempt === 18) {
+    throw new Error(
+      "CookForever signing endpoint returned HTTP " +
+        response.status +
+        ": " +
+        (signingPayload.error ?? "unknown error")
+    );
+  }
+  console.log("Waiting for the protected signing endpoint to finish deploying (" + attempt + "/18).");
+  await new Promise((resolve) => setTimeout(resolve, 10000));
+}
+
+if (lastStatus !== 200 || !signingPayload) {
+  throw new Error("CookForever signing endpoint did not become available.");
 }
 
 const { keystoreBase64, storePassword, keyAlias, keyPassword } = signingPayload;
