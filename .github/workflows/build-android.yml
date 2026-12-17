@@ -1,0 +1,61 @@
+name: CookForever Android app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "native-app/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: native-app/package.json
+      - name: Check Expo credentials
+        run: |
+          test -n "${{ secrets.EXPO_TOKEN }}" || (echo "Missing repository secret EXPO_TOKEN" && exit 1)
+          test -n "${{ secrets.EAS_PROJECT_ID }}" || (echo "Missing repository secret EAS_PROJECT_ID" && exit 1)
+      - name: Install dependencies
+        run: npm install
+      - name: Prepare uploaded CookForever icon
+        run: npm run prepare:assets
+      - name: Build signed Android APK with EAS
+        run: |
+          npx eas-cli@latest build --platform android --profile production --non-interactive --wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+      - name: Download latest APK
+        run: npx eas-cli@latest build:download --platform android --latest --path ./CookForever.apk
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cookforever-mobile-v${{ github.run_number }}
+          name: CookForever 🥦 Android v${{ github.run_number }}
+          files: native-app/CookForever.apk
+          generate_release_notes: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish over-the-air app update
+        run: npx eas-cli@latest update --channel production --message "CookForever mobile update ${{ github.sha }}" --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }
