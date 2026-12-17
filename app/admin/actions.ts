@@ -94,7 +94,7 @@ export async function addRecipe(data: FormData) {
   const servings = optionalNumber(data.get("servings"));
   const difficultyValue = String(data.get("difficulty") ?? "");
   const difficulty = ["easy","medium","hard"].includes(difficultyValue) ? difficultyValue : null;
-  const legacySteps = descriptions.length ? descriptions.join("\\n") : oldStepsText;
+  const legacySteps = descriptions.length ? descriptions.join("\n") : oldStepsText;
   const rows = await sql`INSERT INTO recipes(title,description,ingredients,steps,category_id,image_data,prep_minutes,cook_minutes,servings,difficulty)
     VALUES(${title},${description},${ingredients},${legacySteps},${categoryIds[0] ?? null},${mainImage},${prep},${cook},${servings},${difficulty})
     RETURNING id`;
@@ -112,7 +112,7 @@ export async function updateRecipe(data: FormData) {
   const description = String(data.get("description") ?? "").trim();
   const ingredients = String(data.get("ingredients") ?? "").trim();
   const stepDescriptions = data.getAll("step_description").map(value => String(value).trim()).filter(Boolean);
-  const legacySteps = stepDescriptions.join("\\n");
+  const legacySteps = stepDescriptions.join("\n");
   const categoryIds = selectedCategoryIds(data);
   if (!title || !ingredients || !stepDescriptions.length) return;
   const uploadedMainImage = await readImage(data.get("image"));
@@ -120,7 +120,7 @@ export async function updateRecipe(data: FormData) {
   if (!oldRecipe.length) return;
   const mainImage = uploadedMainImage ?? oldRecipe[0].image_data ?? null;
   const oldSteps = await sql`SELECT id,image_data FROM recipe_steps WHERE recipe_id=${id} ORDER BY step_number`;
-  const oldStepImages = new Map<number, string | null>(oldSteps.map(row => [Number(row.id), row.image_data as string | null]));
+  const oldStepImages = new Map<number, string | null>(oldSteps.map(row => [Number(row.id), row.image_data as string | null] as [number, string | null]));
   const prep = optionalNumber(data.get("prep_minutes"));
   const cook = optionalNumber(data.get("cook_minutes"));
   const servings = optionalNumber(data.get("servings"));
