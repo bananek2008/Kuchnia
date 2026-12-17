@@ -2,8 +2,6 @@ name: CookForever Android app
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "15 4 1 * *"
   push:
     branches: [main]
     paths:
@@ -13,7 +11,7 @@ on:
 
 permissions:
   contents: write
-  actions: read
+  id-token: write
 
 concurrency:
   group: cookforever-android-release
@@ -22,6 +20,9 @@ concurrency:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,13 +40,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
+        shell: bash
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME"             "platform-tools"             "platforms;android-36"             "build-tools;36.0.0"             "ndk;27.1.12297006"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
 
       - name: Install native dependencies
         working-directory: native-app
@@ -61,119 +67,33 @@ jobs:
         env:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
 
-      - name: Find a previous private signing-key artifact
-        id: signing-artifact
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const workflow = await github.rest.actions.getWorkflow({
-              owner,
-              repo,
-              workflow_id: "build-android.yml"
-            });
-            const runs = await github.rest.actions.listWorkflowRuns({
-              owner,
-              repo,
-              workflow_id: workflow.data.id,
-              branch: "main",
-              status: "success",
-              per_page: 100
-            });
-            for (const run of runs.data.workflow_runs) {
-              if (run.id === context.runId) continue;
-              const response = await github.rest.actions.listWorkflowRunArtifacts({
-                owner,
-                repo,
-                run_id: run.id,
-                per_page: 100
-              });
-              const artifact = response.data.artifacts.find(item =>
-                item.name === "cookforever-private-android-signing" && !item.expired
-              );
-              if (artifact) {
-                core.setOutput("found", "true");
-                core.setOutput("run_id", String(run.id));
-                core.info("Reusing the existing private Android signing key.");
-                return;
-              }
-            }
-            core.setOutput("found", "false");
-            core.info("No previous signing artifact found; creating the first signing key.");
-
-      - name: Download existing private signing key
-        if: steps.signing-artifact.outputs.found == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: cookforever-private-android-signing
-          path: .signing
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          run-id: ${{ steps.signing-artifact.outputs.run_id }}
-
-      - name: Create the first Android release signing key
-        if: steps.signing-artifact.outputs.found != 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p .signing
-          STORE_PASSWORD="$(openssl rand -hex 32)"
-          keytool -genkeypair -noprompt \
-            -storetype PKCS12 \
-            -keystore .signing/cookforever-upload.p12 \
-            -storepass "$STORE_PASSWORD" \
-            -keypass "$STORE_PASSWORD" \
-            -alias cookforever-upload \
-            -keyalg RSA \
-            -keysize 3072 \
-            -validity 10000 \
-            -dname "CN=CookForever Android, OU=Mobile, O=CookForever, C=PL"
-          {
-            printf 'KEYSTORE_PASSWORD=%s\n' "$STORE_PASSWORD"
-            printf 'KEY_ALIAS=cookforever-upload\n'
-          } > .signing/signing.env
-          chmod 600 .signing/cookforever-upload.p12 .signing/signing.env
-
-      - name: Keep the signing key private and available for future updates
-        uses: actions/upload-artifact@v4
-        with:
-          name: cookforever-private-android-signing
-          path: .signing/
-          retention-days: 90
-          if-no-files-found: error
-
-      - name: Configure release signing
+      - name: Fetch protected Android release signing material
         working-directory: native-app
-        shell: bash
-        run: |
-          set -euo pipefail
-          source ../.signing/signing.env
-          cp ../.signing/cookforever-upload.p12 android/app/cookforever-upload.p12
-          {
-            printf '\nMYAPP_UPLOAD_STORE_FILE=cookforever-upload.p12\n'
-            printf 'MYAPP_UPLOAD_STORE_PASSWORD=%s\n' "$KEYSTORE_PASSWORD"
-            printf 'MYAPP_UPLOAD_KEY_ALIAS=%s\n' "$KEY_ALIAS"
-            printf 'MYAPP_UPLOAD_KEY_PASSWORD=%s\n' "$KEYSTORE_PASSWORD"
-          } >> android/gradle.properties
-          node scripts/configure-release-signing.mjs
+        run: node scripts/fetch-android-signing.mjs
+        env:
+          ANDROID_SIGNING_ENDPOINT: https://cookforever-pl.vercel.app/api/internal/android-signing
+
+      - name: Configure Android release signing
+        working-directory: native-app
+        run: node scripts/configure-release-signing.mjs
 
       - name: Build signed Android APK
         working-directory: native-app/android
         run: ./gradlew --no-daemon :app:assembleRelease
-        env:
-          ANDROID_VERSION_CODE: ${{ github.run_number }}
 
-      - name: Verify APK signature and package
+      - name: Verify APK signature and application ID
         working-directory: native-app
         shell: bash
         run: |
           set -euo pipefail
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$APKSIGNER"
+          test -x "$AAPT"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
+          "$AAPT" dump badging "$APK" | grep -q "package: name='pl.cookforever.mobile'"
           mkdir -p release
           cp "$APK" release/CookForever.apk
           test -s release/CookForever.apk
