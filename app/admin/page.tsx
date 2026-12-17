@@ -1,8 +1,51 @@
-import {auth} from "@/lib/auth";import {headers} from "next/headers";import {redirect} from "next/navigation";import {ensureSchema,sql} from "@/lib/db";import {addCategory,addRecipe,deleteCategory,deleteRecipe,toggleRecipe} from "./actions";
-export const dynamic="force-dynamic";
-export default async function AdminPage(){
- const session=await auth.api.getSession({headers:await headers()});
- if(session?.user?.email?.toLowerCase()!=="bartoszekyt79@gmail.com"||(session.user as {role?:string}).role!=="admin")redirect("/logowanie");
- await ensureSchema();const[categories,recipes]=await Promise.all([sql`SELECT id,name FROM categories ORDER BY name`,sql`SELECT r.id,r.title,r.published,c.name AS category FROM recipes r LEFT JOIN categories c ON c.id=r.category_id ORDER BY r.created_at DESC`]);
- return <main className="admin-dashboard"><header className="admin-dashboard-head"><a className="brand" href="/">Cook<span className="brand-accent">Forever</span></a><div><span>Zalogowano: {session.user.email}</span><form action={async()=>{"use server";await auth.api.signOut({headers:await headers()});redirect("/");}}><button className="logout-google">Wyloguj</button></form></div></header><section className="admin-content"><div className="admin-kicker">ZARZĄDZANIE TREŚCIĄ</div><h1>Panel administratora</h1><p className="admin-description">Dodawaj i publikuj przepisy oraz zarządzaj kategoriami. Baza startuje całkowicie pusta.</p><div className="admin-columns"><section className="admin-section"><h2>Dodaj przepis</h2><form action={addRecipe} className="admin-form"><label>Zdjęcie przepisu<input type="file" name="image" accept="image/*"/></label><label>Tytuł<input name="title" required maxLength={180}/></label><label>Opis<textarea name="description" rows={3}/></label><label>Składniki <small>(każdy w osobnej linii)</small><textarea name="ingredients" rows={5} required/></label><label>Przygotowanie <small>(każdy etap w osobnej linii)</small><textarea name="steps" rows={6} required/></label><label>Kategoria<select name="category" defaultValue=""><option value="">Bez kategorii</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><button className="login-google" type="submit">Zapisz przepis jako szkic</button></form></section><section className="admin-section"><h2>Kategorie</h2><form action={addCategory} className="admin-inline"><input name="name" placeholder="Nazwa nowej kategorii" required/><button type="submit">Dodaj</button></form>{categories.length===0?<p className="admin-empty">Nie dodano jeszcze kategorii.</p>:<ul className="admin-list">{categories.map(c=><li key={c.id}>{c.name}<form action={deleteCategory}><input type="hidden" name="id" value={c.id}/><button className="danger-button">Usuń</button></form></li>)}</ul>}</section></div><section className="admin-section"><h2>Przepisy ({recipes.length})</h2>{recipes.length===0?<p className="admin-empty">Nie dodano jeszcze żadnych przepisów.</p>:<ul className="admin-list">{recipes.map(r=><li key={r.id}><div><b>{r.title}</b><small>{r.category??"Bez kategorii"} · {r.published?"Opublikowany":"Szkic"}</small></div><div className="admin-row-actions"><form action={toggleRecipe}><input type="hidden" name="id" value={r.id}/><button>{r.published?"Ukryj":"Opublikuj"}</button></form><form action={deleteRecipe}><input type="hidden" name="id" value={r.id}/><button className="danger-button">Usuń</button></form></div></li>)}</ul>}</section></section></main>;
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { ensureSchema, sql } from "@/lib/db";
+import AdminCenter from "./AdminCenter";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (session?.user?.email?.toLowerCase() !== "bartoszekyt79@gmail.com" ||
+      (session.user as { role?: string }).role !== "admin") redirect("/logowanie");
+
+  await ensureSchema();
+  const recipeRows = await sql`
+    SELECT r.id,r.title,r.description,r.ingredients,r.published,r.image_data,
+      r.prep_minutes,r.cook_minutes,r.servings,r.difficulty,
+      COALESCE(array_agg(DISTINCT rc.category_id) FILTER (WHERE rc.category_id IS NOT NULL), ARRAY[]::bigint[]) AS category_ids,
+      COALESCE(array_agg(DISTINCT c.name) FILTER (WHERE c.name IS NOT NULL), ARRAY[]::text[]) AS category_names
+    FROM recipes r
+    LEFT JOIN recipe_categories rc ON rc.recipe_id=r.id
+    LEFT JOIN categories c ON c.id=rc.category_id
+    GROUP BY r.id
+    ORDER BY r.created_at DESC
+  `;
+  const categoryRows = await sql`SELECT id,name FROM categories ORDER BY name`;
+  const recipeIds = recipeRows.map(row => Number(row.id));
+  const stepRows = recipeIds.length
+    ? await sql`SELECT id,recipe_id,step_number,description,(image_data IS NOT NULL) AS has_image FROM recipe_steps WHERE recipe_id=ANY(${recipeIds}) ORDER BY recipe_id,step_number`
+    : [];
+  const recipes = recipeRows.map(row => ({
+    id: Number(row.id),
+    title: row.title as string,
+    description: row.description as string,
+    ingredients: row.ingredients as string,
+    published: Boolean(row.published),
+    image: Boolean(row.image_data),
+    prep_minutes: row.prep_minutes === null ? null : Number(row.prep_minutes),
+    cook_minutes: row.cook_minutes === null ? null : Number(row.cook_minutes),
+    servings: row.servings === null ? null : Number(row.servings),
+    difficulty: row.difficulty as string | null,
+    category_ids: (row.category_ids as (string|number)[]).map(Number),
+    category_names: row.category_names as string[],
+    steps: stepRows.filter(step => Number(step.recipe_id) === Number(row.id)).map(step => ({
+      id: Number(step.id), description: step.description as string, hasImage: Boolean(step.has_image)
+    }))
+  }));
+  const categories = categoryRows.map(row => ({ id: Number(row.id), name: row.name as string }));
+
+  return <AdminCenter categories={categories} recipes={recipes} email={session.user.email ?? ""} />;
 }
