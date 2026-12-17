@@ -2,12 +2,6 @@ name: CookForever Android app
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "native-app/**"
-      - ".github/workflows/build-android.yml"
-      - "public/cookforever-logo.webp"
 
 permissions:
   contents: write
@@ -26,20 +20,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: native-app/package.json
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Install Android SDK packages
         shell: bash
         run: |
@@ -52,35 +43,28 @@ jobs:
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME"             "platform-tools"             "platforms;android-36"             "build-tools;36.0.0"             "ndk;27.1.12297006"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
-
       - name: Install native dependencies
         working-directory: native-app
         run: npm install
-
       - name: Prepare current CookForever app icon
         working-directory: native-app
         run: npm run prepare:assets
-
       - name: Generate native Android project
         working-directory: native-app
         run: npx expo prebuild --platform android --non-interactive --clean
         env:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
-
       - name: Fetch protected Android release signing material
         working-directory: native-app
         run: node scripts/fetch-android-signing.mjs
         env:
           ANDROID_SIGNING_ENDPOINT: https://cookforever-pl.vercel.app/api/internal/android-signing
-
       - name: Configure Android release signing
         working-directory: native-app
         run: node scripts/configure-release-signing.mjs
-
       - name: Build signed Android APK
         working-directory: native-app/android
         run: ./gradlew --no-daemon :app:assembleRelease
-
       - name: Verify APK signature and application ID
         working-directory: native-app
         shell: bash
@@ -98,7 +82,6 @@ jobs:
           cp "$APK" release/CookForever.apk
           test -s release/CookForever.apk
           sha256sum release/CookForever.apk
-
       - name: Publish installable CookForever APK
         uses: softprops/action-gh-release@v2
         with:
