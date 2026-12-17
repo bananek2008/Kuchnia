@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { homeTranslations, languageOptions, type LanguageCode } from "@/lib/i18n";
-import { ArrowRight, ChefHat, Clock3, CookingPot, Globe2, LayoutDashboard, Search, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ChefHat, Clock3, CookingPot, LayoutDashboard, Search, Sparkles, Users } from "lucide-react";
 
 type Recipe = {
   id:number; title:string; description:string; image?:string|null; category?:string|null;
@@ -38,15 +38,11 @@ export default function Home() {
       <Link className="brand" href="/" aria-label="CookForever home"><span className="brand-mark"><CookingPot size={21}/></span><span>Cook<span className="brand-accent">Forever</span></span></Link>
       <nav className="desktop-nav"><a href="#recipes">{t.all}</a></nav>
       <div className="top-actions">
-        {!sessionPending&&(session?.user?<>
-          <span className="account-link">{session.user.name||session.user.email}</span>
-          {session.user.email?.toLowerCase()==="bartoszekyt79@gmail.com"&&session.user.role==="admin"&&<Link className="admin-link" href="/admin"><LayoutDashboard size={16}/>Centrum administratora</Link>}
-          <button className="logout-google" type="button" onClick={async()=>{await authClient.signOut();window.location.reload();}}>{t.logout}</button>
-        </>:<>
-          <Link className="account-link" href="/logowanie">{t.login}</Link>
-          <Link className="account-link account-create" href="/rejestracja">{t.register}</Link>
-        </>)}
-        <label className="language-select" aria-label={t.selectLanguage}><Globe2 size={16}/><select value={language} onChange={event=>setLanguage(event.target.value as LanguageCode)}>{languageOptions.map(item=><option key={item.code} value={item.code}>{item.native}</option>)}</select></label>
+        {!sessionPending && (session?.user?.email?.toLowerCase()==="bartoszekyt79@gmail.com" && session.user.role==="admin"
+          ? <Link className="admin-link" href="/admin"><LayoutDashboard size={17}/><span>Centrum administratora</span><ArrowRight size={15}/></Link>
+          : session?.user
+            ? <button className="logout-google" type="button" onClick={async()=>{await authClient.signOut();window.location.reload();}}>{t.logout}</button>
+            : <><Link className="account-link" href="/logowanie">{t.login}</Link><Link className="account-link account-create" href="/rejestracja">{t.register}</Link></>)}
       </div>
     </header>
 
