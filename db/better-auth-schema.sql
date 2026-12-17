@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS "session" (
   "updatedAt" timestamptz NOT NULL,
   "ipAddress" text,
   "userAgent" text,
-  "userId" text NOT NULL REFERENCES "user"("id") ON DELETE CASCADE
+  "userId" text NOT NULL REFERENCES "user"("id") ON DELETE CASCADE,
+  "impersonatedBy" text
 );
 CREATE INDEX IF NOT EXISTS "session_userId_idx" ON "session"("userId");
 CREATE TABLE IF NOT EXISTS "account" (
