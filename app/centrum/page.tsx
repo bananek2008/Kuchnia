@@ -65,6 +65,6 @@ export default function NavigationCenter(){
     {tab==="account"&&<div className="cf-account-panel"><div className="cf-account-icon"><UserRound size={25}/></div><div className="cf-eyebrow">TWOJE COOKFOREVER</div><h2>{session?.user?"Witaj ponownie":"Zaloguj się lub utwórz konto"}</h2><p>{session?.user?("Konto: "+(session.user.email??"")):"Załóż bezpłatne konto, aby korzystać z funkcji przypisanych użytkownikom."}</p><div className="cf-account-actions">{session?.user?<button className="cf-primary-button" onClick={async()=>{await authClient.signOut();window.location.reload();}}>Wyloguj się</button>:<><Link className="cf-primary-button" href="/logowanie"><LogIn size={16}/> Zaloguj się</Link><Link className="cf-secondary-button" href="/rejestracja">Utwórz konto <ArrowRight size={15}/></Link></>}{session?.user?.email?.toLowerCase()==="bartoszekyt79@gmail.com"&&session.user.role==="admin"&&<Link className="cf-secondary-button" href="/admin"><LayoutDashboard size={16}/> Panel administratora</Link>}</div></div>}
    </section>
   </div>
-  <footer className="cf-center-footer"><span>CookForever 🥦</span><span>Wszystko, co kulinarne, w jednym miejscu.</span></footer>
+  <footer className="cf-center-footer"><SiteBrand href="/" size="small"/><span>Wszystko, co kulinarne, w jednym miejscu.</span></footer>
  </main>;
 }
