@@ -11,6 +11,8 @@ on:
       - "native-app/app.config.ts"
       - "native-app/eas.json"
       - "native-app/assets/**"
+      - "native-app/scripts/prepare-assets.mjs"
+      - "public/cookforever-logo.svg"
 
 permissions:
   contents: write
