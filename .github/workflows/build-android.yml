@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "native-app/**"
+      - ".github/workflows/build-android.yml"
       - "public/cookforever-logo.webp"
 
 permissions:
