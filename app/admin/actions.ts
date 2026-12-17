@@ -71,7 +71,6 @@ export async function addCategory(data: FormData) {
 
 export async function renameCategory(data: FormData) {
   await requireAdmin(); await ensureSchema();
-  validateUploadBudget(data);
   const id = Number(data.get("id"));
   const name = String(data.get("name") ?? "").trim();
   if (!Number.isSafeInteger(id) || id < 1 || !name || name.length > 80) return;
@@ -114,6 +113,7 @@ export async function addRecipe(data: FormData) {
 
 export async function updateRecipe(data: FormData) {
   await requireAdmin(); await ensureSchema();
+  validateUploadBudget(data);
   const id = Number(data.get("id"));
   if (!Number.isSafeInteger(id) || id < 1) return;
   const title = String(data.get("title") ?? "").trim();
