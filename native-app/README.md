@@ -13,19 +13,20 @@ Aplikacja w `native-app/` jest oddzielnym projektem Expo / React Native. Nie osa
 ### Automatyczne budowanie APK
 
 Workflow **GitHub → Actions → CookForever Android app** buduje APK bez konta Expo EAS:
-- przygotowuje zasoby i ikonę z aktualnych ustawień CookForever,
+- przygotowuje ikonę z aktualnych ustawień CookForever,
 - generuje natywny projekt Android przez Expo Prebuild,
-- buduje wariant `release` lokalnie na runnerze GitHub Actions,
-- weryfikuje podpis APK przed publikacją,
+- pobiera klucz podpisujący z chronionego endpointu Vercel, uwierzytelniając się przez GitHub OIDC,
+- buduje wariant `release` na runnerze GitHub Actions,
+- weryfikuje podpis i identyfikator aplikacji przed publikacją,
 - publikuje plik `CookForever.apk` w GitHub Releases.
 
-Klucz podpisujący jest przechowywany jako prywatny artefakt GitHub Actions z ograniczonym dostępem do repozytorium. Kolejne kompilacje pobierają ten sam klucz, dzięki czemu można instalować aktualizacje bez odinstalowywania poprzedniej wersji. Workflow odświeża prywatny artefakt i wykonuje kontrolną kompilację cyklicznie, aby zachować ciągłość klucza.
+Prywatny klucz i hasła są przechowywane jako zaszyfrowane zmienne środowiskowe Vercel. Endpoint wydaje je wyłącznie określonemu workflow w repozytorium `bananek2008/Kuchnia`, uruchomionemu z gałęzi `main`. Klucz nie jest umieszczany w publicznym repozytorium ani w artefaktach GitHub Actions.
 
 Po opublikowaniu wydania przycisk pobierania na stronie CookForever pojawia się automatycznie. Endpoint `/api/app-download` wskazuje najnowszy plik APK z GitHub Releases.
 
 ### Aktualizacje
 
-Zmiany w kodzie natywnej aplikacji wymagają nowego APK. Po opublikowaniu nowego wydania aplikacja wykrywa nowszy numer wersji i umożliwia pobranie aktualizacji z tego samego źródła.
+Zmiany w kodzie natywnej aplikacji wymagają nowego APK. Każde wydanie jest podpisywane tym samym kluczem, dzięki czemu nowszą wersję można zainstalować bez odinstalowywania poprzedniej.
 
 ## Rozwój lokalny strony
 
