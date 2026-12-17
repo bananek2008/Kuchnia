@@ -10,15 +10,15 @@ export async function GET(_request:Request,{params}:{params:Promise<{asset:strin
   try{
     await ensureSchema();
     const rows=await sql`SELECT value FROM site_settings WHERE key=${key} LIMIT 1`;
-    if(!rows.length)return NextResponse.redirect(new URL("/cookforever.svg",_request.url),302);
+    if(!rows.length)return NextResponse.redirect(new URL("/cookforever-logo.webp",_request.url),302);
     const value=String(rows[0].value);
     const match=value.match(/^data:([^;]+);base64,(.+)$/);
-    if(!match)return NextResponse.redirect(new URL("/cookforever.svg",_request.url),302);
+    if(!match)return NextResponse.redirect(new URL("/cookforever-logo.webp",_request.url),302);
     return new NextResponse(Buffer.from(match[2],"base64"),{
       headers:{"Content-Type":match[1],"Cache-Control":"public, max-age=60, stale-while-revalidate=300"}
     });
   }catch(error){
     console.error("CookForever image asset:",error);
-    return new NextResponse(null,{status:503});
+    return NextResponse.redirect(new URL("/cookforever-logo.webp",_request.url),302);
   }
 }
