@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ensureSchema, sql } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-const DEFAULT_BRAND_ASSET = "/cookforever-logo.webp";
+const DEFAULT_BRAND_ASSET = "https://cookforever-pl.vercel.app/cookforever-logo.webp";
 
 export async function GET() {
   try {
