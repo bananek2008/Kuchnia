@@ -38,7 +38,7 @@ export default function NavigationCenter(){
   localStorage.setItem("cookforever-language",language);
   document.cookie="cookforever-language="+language+"; path=/; max-age=31536000; samesite=lax";
  },[language]);
- const visible=useMemo(()=>recipes.filter(r=>(r.title+" "+r.description+" "+(r.category??"")).toLowerCase().includes(query.toLowerCase())&&(!categoryFilter||categories.find(c=>c.id===categoryFilter)?.name===r.category)),[recipes,query,categoryFilter,categories]);
+ const visible=useMemo(()=>recipes.filter(r=>(r.title+" "+r.description+" "+(r.category??"")).toLowerCase().includes(query.toLowerCase())&&(!categoryFilter||(r.category??"").split(",").map(value=>value.trim()).includes(categories.find(c=>c.id===categoryFilter)?.name??""))),[recipes,query,categoryFilter,categories]);
  const tabs:{id:Tab;label:string;icon:typeof BookOpen}[]=[
   {id:"recipes",label:"Przepisy",icon:BookOpen},{id:"categories",label:"Kategorie",icon:Boxes},
   {id:"app",label:"Aplikacja",icon:Smartphone},{id:"account",label:"Konto",icon:UserRound}
