@@ -4,7 +4,12 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "CookForever — odkrywaj smak świata",
   description: "Twoje miejsce na przepisy, kulinarne inspiracje i smaki z całego świata.",
-  applicationName: "CookForever 🥦",\n  appleWebApp: { capable: true, title: "CookForever 🥦", statusBarStyle: "default" },
+  applicationName: "CookForever 🥦",
+  appleWebApp: {
+    capable: true,
+    title: "CookForever 🥦",
+    statusBarStyle: "default",
+  },
   icons: {
     icon: [{ url: "/cookforever-logo.webp", type: "image/webp" }],
     apple: "/cookforever-logo.webp",
