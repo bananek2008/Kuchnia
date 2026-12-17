@@ -24,6 +24,8 @@ export async function ensureAuthSchema() {
       "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL,
       "ipAddress" text, "userAgent" text, "userId" text NOT NULL REFERENCES "user"("id") ON DELETE CASCADE
     )`);
+    // Keep the schema compatible with Better Auth's admin plugin on existing databases.
+    await pool.query(`ALTER TABLE "session" ADD COLUMN IF NOT EXISTS "impersonatedBy" text`);
     await pool.query(`CREATE INDEX IF NOT EXISTS "session_userId_idx" ON "session"("userId")`);
     await pool.query(`CREATE TABLE IF NOT EXISTS "account" (
       "id" text PRIMARY KEY, "accountId" text NOT NULL, "providerId" text NOT NULL,
