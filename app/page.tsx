@@ -1,4 +1,4 @@
-// Public landing page intentionally keeps a single entry point to all user sections.
+// CookForever public landing: one clear entry point to the public navigation center.
 import Link from "next/link";
 import SiteBrand from "@/components/SiteBrand";
 import { ArrowRight, ChefHat, Grid2X2 } from "lucide-react";
