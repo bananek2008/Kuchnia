@@ -2,22 +2,27 @@ import { NextResponse } from "next/server";
 import { ensureSchema, sql } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-const DEFAULT_BRAND_ASSET = "https://cookforever-pl.vercel.app/cookforever-logo.webp";
+const DEFAULT_LOGO = "/cookforever-logo.svg";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     await ensureSchema();
     const rows = await sql`SELECT key,value FROM site_settings WHERE key IN ('logo','app_icon')`;
     const settings = Object.fromEntries(rows.map(row=>[String(row.key),String(row.value)]));
+    const absolute = (value: string | null | undefined) => {
+      if (!value) return null;
+      if (value.startsWith("/")) return new URL(value, request.url).toString();
+      return value;
+    };
     return NextResponse.json({
-      logo: settings.logo ?? DEFAULT_BRAND_ASSET,
-      appIcon: settings.app_icon ?? DEFAULT_BRAND_ASSET
-    }, { headers: { "Cache-Control": "no-store, max-age=0" } });
+      logo: absolute(settings.logo) ?? new URL(DEFAULT_LOGO, request.url).toString(),
+      appIcon: absolute(settings.app_icon) ?? new URL(DEFAULT_LOGO, request.url).toString(),
+    }, { headers: { "Cache-Control":"no-store, max-age=0" } });
   } catch (error) {
     console.error("CookForever site assets:", error);
     return NextResponse.json({
-      logo: DEFAULT_BRAND_ASSET,
-      appIcon: DEFAULT_BRAND_ASSET
-    }, { status: 200, headers: { "Cache-Control": "no-store" } });
+      logo: new URL(DEFAULT_LOGO, request.url).toString(),
+      appIcon: new URL(DEFAULT_LOGO, request.url).toString(),
+    }, { status:200, headers:{"Cache-Control":"no-store"} });
   }
 }
