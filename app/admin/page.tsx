@@ -52,5 +52,5 @@ export default async function AdminPage() {
   const branding = Object.fromEntries(brandingRows.map(row=>[String(row.key),String(row.value)]));
 
   return <AdminCenter categories={categories} recipes={recipes} email={session.user.email ?? ""}
-    logoData={branding.logo ?? null} appIconData={branding.app_icon ?? null} />;
+    logoData={branding.logo ?? "/cookforever-logo.webp"} appIconData={branding.app_icon ?? "/cookforever-logo.webp"} />;
 }
