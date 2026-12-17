@@ -13,7 +13,7 @@ export default async function AdminPage() {
 
   await ensureSchema();
   const recipeRows = await sql`
-    SELECT r.id,r.title,r.description,r.ingredients,r.published,r.image_data,
+    SELECT r.id,r.title,r.description,r.ingredients,r.steps,r.published,r.image_data,
       r.prep_minutes,r.cook_minutes,r.servings,r.difficulty,
       COALESCE(array_agg(DISTINCT rc.category_id) FILTER (WHERE rc.category_id IS NOT NULL), ARRAY[]::bigint[]) AS category_ids,
       COALESCE(array_agg(DISTINCT c.name) FILTER (WHERE c.name IS NOT NULL), ARRAY[]::text[]) AS category_names
@@ -43,7 +43,9 @@ export default async function AdminPage() {
     category_names: row.category_names as string[],
     steps: stepRows.filter(step => Number(step.recipe_id) === Number(row.id)).map(step => ({
       id: Number(step.id), description: step.description as string, hasImage: Boolean(step.has_image)
-    }))
+    })).length ? stepRows.filter(step => Number(step.recipe_id) === Number(row.id)).map(step => ({
+      id: Number(step.id), description: step.description as string, hasImage: Boolean(step.has_image)
+    })) : String(row.steps ?? "").split(/\\r?\\n/).map((description: string) => description.trim()).filter(Boolean).map((description: string) => ({description,hasImage:false}))
   }));
   const categories = categoryRows.map(row => ({ id: Number(row.id), name: row.name as string }));
 
