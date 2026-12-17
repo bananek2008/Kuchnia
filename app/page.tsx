@@ -1,5 +1,5 @@
-import InstallLanding from "./InstallLanding";
+import NavigationCenter from "./centrum/page";
 
 export default function Home() {
-  return <InstallLanding />;
+  return <NavigationCenter />;
 }
