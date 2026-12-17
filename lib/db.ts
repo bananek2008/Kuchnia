@@ -65,6 +65,11 @@ export function ensureSchema() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY(recipe_id,language_code)
     )`;
+    await sql`CREATE TABLE IF NOT EXISTS site_settings (
+      key text PRIMARY KEY,
+      value text NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`;
   })().catch((error) => { initialized = undefined; throw error; });
   return initialized;
 }
