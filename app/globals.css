@@ -292,3 +292,113 @@ img,video,canvas,svg{max-width:100%}
   .cf-step-edit{grid-template-columns:28px minmax(0,1fr) 24px;padding:9px;gap:7px}
 }
 @media(prefers-reduced-motion:reduce){.cf-page-transition,.cf-launch-card{animation:none!important}}
+
+/* Shared CookForever image branding */
+.cf-site-brand{display:inline-flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:#27382b}
+.cf-site-brand-frame{width:42px;height:42px;flex:0 0 auto;overflow:hidden;border:1px solid #e4e9e1;border-radius:13px;background:#edf3e9;color:#466a4e;display:grid;place-items:center;box-shadow:0 3px 10px #2536290c}
+.cf-site-brand-frame img{width:100%;height:100%;display:block;object-fit:contain;padding:2px;border-radius:11px}
+.cf-site-brand-name{font-weight:850;font-size:22px;letter-spacing:-.9px;white-space:nowrap}
+.cf-site-brand-name span{color:#466a4e}
+.cf-site-brand-small .cf-site-brand-frame{width:30px;height:30px;border-radius:9px}
+.cf-site-brand-small .cf-site-brand-frame img{border-radius:8px}
+.cf-site-brand-small .cf-site-brand-name{font-size:16px}
+.cf-home-minimal .desktop-nav{display:flex;align-items:center;gap:20px}
+.cf-center-button{display:inline-flex;align-items:center;gap:8px;background:#466a4e;color:#fff!important;padding:11px 15px;border-radius:11px;font-size:12px;font-weight:750;box-shadow:0 6px 16px #294b3420;transition:transform .18s ease,background .18s ease}
+.cf-center-button:hover{background:#34563d;transform:translateY(-1px)}
+.cf-home-primary-link{display:inline-flex;align-items:center;gap:9px;margin-top:22px;color:#466a4e;font-size:12px;font-weight:800}
+.cf-home-minimal .recipes-section{display:none!important}
+.cf-home-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px clamp(18px,7vw,100px);border-top:1px solid #edf0ea;background:#fff;color:#8b9588;font-size:10px}
+.cf-home-footer>a:last-child{color:#557650;font-weight:750}
+.cf-navigation-center{min-height:100vh;background:#f7f8f3;color:#28372b;overflow-x:clip}
+.cf-center-header{height:74px;padding:0 clamp(16px,5vw,70px);background:#fff;border-bottom:1px solid #e8ede5;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cf-center-header-actions{display:flex;align-items:center;gap:14px}
+.cf-center-language{height:38px;display:flex;align-items:center;gap:7px;padding:0 10px;border:1px solid #e5eae2;border-radius:10px;color:#667462;background:#fff}
+.cf-center-language select{max-width:125px;border:0;outline:0;background:transparent;color:#41513f;font-size:11px}
+.cf-center-back{display:inline-flex;align-items:center;gap:7px;color:#6b7968;font-size:11px;font-weight:650}
+.cf-center-frame{max-width:1180px;width:calc(100% - 48px);margin:40px auto 55px}
+.cf-center-intro{margin-bottom:25px}
+.cf-center-intro h1{font:500 clamp(31px,4vw,43px)/1.1 Georgia,serif;letter-spacing:-1px;margin:10px 0 7px;color:#2d3e30}
+.cf-center-intro p{margin:0;color:#838d80;font-size:12px;line-height:1.75}
+.cf-center-tabs{display:flex;gap:7px;overflow-x:auto;max-width:100%;padding:7px;background:#fff;border:1px solid #e7ece4;border-radius:14px;box-shadow:0 4px 14px #20332106;overscroll-behavior-x:contain}
+.cf-center-tabs button{height:43px;min-width:0;flex:1 0 130px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;background:transparent;color:#71806e;font-size:11px;font-weight:750;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease}
+.cf-center-tabs button:hover{background:#f5f8f2;transform:translateY(-1px)}
+.cf-center-tabs button.active{background:#eaf1e7;color:#416441;box-shadow:inset 0 0 0 1px #dae7d5}
+.cf-center-content{margin-top:19px;min-width:0;background:#fff;border:1px solid #e7ece4;border-radius:16px;padding:clamp(17px,3vw,27px);box-shadow:0 6px 20px #20332105;animation:cfPageIn .22s ease both}
+.cf-center-section{min-width:0}
+.cf-center-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:20px}
+.cf-center-section-head h2{margin:0;color:#344a35;font:500 25px Georgia,serif}
+.cf-center-section-head p{margin:5px 0 0;color:#919a8e;font-size:10px}
+.cf-center-search{width:min(310px,100%);height:40px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #e3e9df;border-radius:10px;color:#8a9686}
+.cf-center-search input{width:100%;min-width:0;border:0;outline:0;font-size:11px;color:#334334}
+.cf-center-content .recipe-grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.cf-public-category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.cf-public-category-grid button{min-width:0;display:grid;grid-template-columns:40px minmax(0,1fr) 20px;align-items:center;gap:3px 11px;text-align:left;padding:15px;border:1px solid #ebefe8;border-radius:12px;background:#fff;cursor:pointer;transition:background .18s ease,border .18s ease,transform .18s ease}
+.cf-public-category-grid button:hover{background:#f8faf6;border-color:#dbe7d6;transform:translateY(-2px)}
+.cf-public-category-grid button>span{grid-row:span 2;width:40px;height:40px;border-radius:11px;background:#edf3e9;color:#5d8058;display:grid;place-items:center}
+.cf-public-category-grid button b{font-size:12px;color:#40523e}
+.cf-public-category-grid button small{color:#929b90;font-size:9px}
+.cf-public-category-grid button>svg{grid-column:3;grid-row:1/3;color:#8a9a85}
+.cf-center-empty{min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;color:#73906e}
+.cf-center-empty b{font-size:14px;color:#465746;margin-top:12px}
+.cf-center-empty p{max-width:370px;color:#8e9789;font-size:11px;line-height:1.7;margin-top:7px}
+.cf-app-panel{max-width:680px;margin:0 auto;padding:15px 6px 22px;display:flex;flex-direction:column;align-items:flex-start}
+.cf-app-visual{width:100%;min-height:155px;border-radius:16px;background:linear-gradient(120deg,#edf3e9,#f7f8f3);display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:26px;overflow:hidden}
+.cf-app-logo{width:78px;height:78px;border:1px solid #dfe8da;border-radius:22px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 10px 30px #21332112}
+.cf-app-logo img{width:100%;height:100%;object-fit:contain;padding:5px}
+.cf-app-leaf{position:absolute;font-size:36px;right:calc(50% - 72px);bottom:24px}
+.cf-app-panel h2{font:500 31px Georgia,serif;color:#304333;margin:9px 0 10px}
+.cf-app-panel>p{max-width:590px;color:#7f8a7c;font-size:12px;line-height:1.85;margin:0}
+.cf-app-feature-pills{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 24px}
+.cf-app-feature-pills span{padding:8px 11px;border:1px solid #e6ece2;border-radius:30px;background:#f9fbf7;color:#64755f;font-size:9px;font-weight:700}
+.cf-app-download-area{width:100%;padding:19px;border:1px solid #e5ebe1;border-radius:13px;background:#fbfcfa;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.cf-app-download-area>b{font:500 20px Georgia,serif;color:#40533e}
+.cf-app-download-area>p{margin:0;color:#879183;font-size:11px;line-height:1.75}
+.cf-app-download-area .cf-primary-button,.cf-app-download-area .cf-secondary-button{display:inline-flex;text-decoration:none}
+.cf-app-build-status{display:inline-flex;padding:7px 10px;border-radius:8px;background:#f2f1e9;color:#8e7c4c;font-size:10px;font-weight:750}
+.cf-account-panel{max-width:590px;margin:0 auto;padding:34px 15px;text-align:center;display:flex;align-items:center;flex-direction:column}
+.cf-account-icon{width:58px;height:58px;border-radius:17px;background:#edf3e9;color:#5b7d57;display:grid;place-items:center;margin-bottom:18px}
+.cf-account-panel h2{font:500 28px Georgia,serif;color:#324733;margin:10px 0}
+.cf-account-panel p{max-width:440px;color:#879182;font-size:12px;line-height:1.7}
+.cf-account-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:17px}
+.cf-center-footer{max-width:1180px;width:calc(100% - 48px);margin:0 auto;padding:17px 0 28px;border-top:1px solid #e8ede5;display:flex;justify-content:space-between;align-items:center;color:#8d9789;font-size:10px}
+.cf-branding-settings{grid-column:1/-1}
+.cf-branding-settings>div:first-child h2{font:500 22px Georgia,serif;margin:8px 0;color:#344a35}
+.cf-branding-settings>div:first-child p{font-size:11px;color:#8b9588;line-height:1.7;max-width:640px;margin:0 0 18px}
+.cf-branding-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.cf-brand-upload{min-width:0;padding:15px;border:1px solid #e8ede5;border-radius:12px;display:flex;flex-direction:column;gap:10px;color:#50604d;font-size:11px;font-weight:750}
+.cf-brand-preview,.cf-app-icon-preview{height:100px;border-radius:13px;border:1px dashed #dbe5d6;background:#f8faf6;display:grid;place-items:center;overflow:hidden;color:#466a4e}
+.cf-brand-preview img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;padding:10px}
+.cf-app-icon-preview{width:100px;height:100px;border-style:solid;border-radius:24px}
+.cf-app-icon-preview img{width:100%;height:100%;object-fit:cover;border-radius:22px}
+.cf-brand-upload input{width:100%;max-width:100%;font-size:10px}
+.cf-brand-upload small{font-size:9px;line-height:1.6;color:#929b90;font-weight:450}
+.cf-branding-upload-grid .cf-primary-button{grid-column:1/-1;justify-self:start}
+.cf-settings-divider{grid-column:1/-1;border-top:1px solid #edf0ea;margin:5px 0}
+@media(max-width:760px){
+ .cf-center-frame{width:calc(100% - 28px);margin:25px auto 35px}
+ .cf-center-header{height:auto;min-height:68px;padding:11px 14px;flex-wrap:wrap}
+ .cf-center-header-actions{margin-left:auto;gap:9px}
+ .cf-center-section-head{align-items:flex-start;flex-direction:column}
+ .cf-center-search{width:100%}
+ .cf-center-tabs button{flex-basis:108px}
+ .cf-center-footer{width:calc(100% - 28px);flex-wrap:wrap;gap:8px}
+}
+@media(max-width:560px){
+ .cf-home-minimal .topbar{display:flex;flex-wrap:nowrap;align-items:center;padding:10px 13px;gap:9px}
+ .cf-home-minimal .topbar>.cf-site-brand{flex:0 0 auto}
+ .cf-home-minimal .desktop-nav{flex:1;justify-content:center;gap:0}
+ .cf-home-minimal .desktop-nav>a:not(.cf-center-button){display:none}
+ .cf-home-minimal .topbar .admin-link{padding:8px 9px!important;font-size:10px!important}
+ .cf-home-minimal .topbar .admin-link span{display:none}
+ .cf-home-minimal .cf-center-button{padding:9px 10px;font-size:10px}
+ .cf-home-minimal .hero{padding-top:38px}
+ .cf-home-minimal .hero-copy>p{font-size:13px;line-height:1.7}
+ .cf-home-primary-link{font-size:11px}
+ .cf-home-footer{padding:18px 14px;flex-wrap:wrap}
+ .cf-center-content{padding:14px}
+ .cf-center-tabs{gap:4px;padding:5px}
+ .cf-center-tabs button{flex:1 1 0;min-width:0;padding:0 8px;gap:5px;font-size:9px}
+ .cf-center-tabs button svg{width:15px;height:15px}
+ .cf-branding-upload-grid{grid-template-columns:minmax(0,1fr)}
+ .cf-branding-upload-grid .cf-primary-button{grid-column:1}
+}
