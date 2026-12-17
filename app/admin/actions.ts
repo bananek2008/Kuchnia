@@ -29,8 +29,9 @@ function selectedCategoryIds(data: FormData) {
   return [...new Set(data.getAll("category_ids").map(Number).filter(id => Number.isSafeInteger(id) && id > 0))];
 }
 
-async function replaceRecipeSteps(recipeId: number, data: FormData, oldImages: string[] = []) {
+async function replaceRecipeSteps(recipeId: number, data: FormData, oldImages: Map<number, string | null> = new Map()) {
   const descriptions = data.getAll("step_description").map(value => String(value).trim());
+  const stepIds = data.getAll("step_id").map(value => Number(value));
   const files = data.getAll("step_image");
   if (descriptions.length > 30) throw new Error("Przepis może mieć maksymalnie 30 etapów.");
   await sql`DELETE FROM recipe_steps WHERE recipe_id = ${recipeId}`;
@@ -39,7 +40,8 @@ async function replaceRecipeSteps(recipeId: number, data: FormData, oldImages: s
     const description = descriptions[index];
     if (!description) continue;
     const uploaded = await readImage(files[index] ?? null);
-    const imageData = uploaded ?? oldImages[index] ?? null;
+    const previousId = stepIds[index];
+    const imageData = uploaded ?? (Number.isSafeInteger(previousId) ? oldImages.get(previousId) : null) ?? null;
     order++;
     await sql`INSERT INTO recipe_steps(recipe_id,step_number,description,image_data)
       VALUES(${recipeId},${order},${description},${imageData})`;
@@ -117,8 +119,8 @@ export async function updateRecipe(data: FormData) {
   const oldRecipe = await sql`SELECT image_data FROM recipes WHERE id=${id}`;
   if (!oldRecipe.length) return;
   const mainImage = uploadedMainImage ?? oldRecipe[0].image_data ?? null;
-  const oldSteps = await sql`SELECT image_data FROM recipe_steps WHERE recipe_id=${id} ORDER BY step_number`;
-  const oldStepImages = oldSteps.map(row => row.image_data as string | null ?? null);
+  const oldSteps = await sql`SELECT id,image_data FROM recipe_steps WHERE recipe_id=${id} ORDER BY step_number`;
+  const oldStepImages = new Map<number, string | null>(oldSteps.map(row => [Number(row.id), row.image_data as string | null]));
   const prep = optionalNumber(data.get("prep_minutes"));
   const cook = optionalNumber(data.get("cook_minutes"));
   const servings = optionalNumber(data.get("servings"));
