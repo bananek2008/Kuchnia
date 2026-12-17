@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, BookOpen, Check, ChevronRight, CirclePlus, CookingPot, FolderOpen, Globe2, LayoutDashboard, Pencil, Plus, Search, Settings2, ShieldCheck, Trash2, UploadCloud, X } from "lucide-react";
 import { addCategory, addRecipe, deleteCategory, deleteRecipe, renameCategory, setRecipePublished, updateRecipe } from "./actions";
 
@@ -51,6 +51,7 @@ export default function AdminCenter({categories,recipes,email}:{categories:Categ
   const [creating,setCreating]=useState(false);
   const [search,setSearch]=useState("");
   const [language,setLanguage]=useState("pl");
+  useEffect(()=>{const saved=window.localStorage.getItem("cookforever-language");if(saved&&languages.some(item=>item[0]===saved))setLanguage(saved);},[]);
   const [renaming,setRenaming]=useState<number|null>(null);
   const filtered=useMemo(()=>recipes.filter(recipe=>(recipe.title+" "+recipe.category_names.join(" ")).toLowerCase().includes(search.toLowerCase())),[recipes,search]);
   const openNew=()=>{setEditing(null);setCreating(true);setTab("recipes");};
@@ -79,7 +80,7 @@ export default function AdminCenter({categories,recipes,email}:{categories:Categ
           </section>
         </section>}
         {tab==="settings"&&<section><div className="cf-page-heading"><div><span className="cf-eyebrow">PERSONALIZACJA PLATFORMY</span><h1>Ustawienia</h1><p>Zarządzaj językiem i podstawowymi preferencjami.</p></div></div>
-          <section className="cf-panel-card cf-settings-card"><div className="cf-settings-icon"><Globe2 size={23}/></div><div><h2>Języki platformy</h2><p>CookForever udostępnia 10 wersji językowych. Polski pozostaje językiem źródłowym przepisów.</p></div><label className="cf-field"><span>Domyślny język interfejsu</span><select value={language} onChange={e=>{setLanguage(e.target.value);localStorage.setItem("cookforever-admin-language",e.target.value);}}>{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select></label>
+          <section className="cf-panel-card cf-settings-card"><div className="cf-settings-icon"><Globe2 size={23}/></div><div><h2>Języki platformy</h2><p>CookForever udostępnia 10 wersji językowych. Polski pozostaje językiem źródłowym przepisów.</p></div><label className="cf-field"><span>Domyślny język interfejsu</span><select value={language} onChange={e=>{setLanguage(e.target.value);localStorage.setItem("cookforever-language",e.target.value);}}>{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select></label>
             <div className="cf-language-list">{languages.map(([code,label,english])=><div key={code}><span className="cf-language-code">{code.toUpperCase()}</span><div><b>{label}</b><small>{english}</small></div>{code==="pl"&&<span className="cf-language-default">Domyślny</span>}</div>)}</div><p className="cf-settings-note">Wybór języka na stronie głównej jest dostępny w rozwijanym menu. Interfejs obsługuje wszystkie języki; oryginalna treść przepisów jest zapisana po polsku.</p></section>
         </section>}
       </div></main>
