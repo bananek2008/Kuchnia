@@ -76,7 +76,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish OTA update for the newly built runtime
         if: steps.credentials.outputs.available == 'true'
-        run: npx eas-cli@latest update --channel production --message "CookForever Android release ${{ github.sha }}" --non-interactive
+        run: npx eas-cli@latest update --channel production --environment production --message "CookForever Android release ${{ github.sha }}" --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
