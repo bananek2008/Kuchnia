@@ -2,6 +2,8 @@ name: CookForever Android app
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "15 4 1 * *"
   push:
     branches: [main]
     paths:
@@ -11,67 +13,179 @@ on:
 
 permissions:
   contents: write
+  actions: read
+
+concurrency:
+  group: cookforever-android-release
+  cancel-in-progress: false
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: native-app
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: native-app/package.json
-      - name: Require Expo EAS credentials
-        shell: bash
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
         run: |
-          if [[ -z "$EXPO_TOKEN" || -z "$EAS_PROJECT_ID" ]]; then
-            echo "::error::Android APK was NOT built. Add EXPO_TOKEN and EAS_PROJECT_ID in GitHub Settings > Secrets and variables > Actions, then run this workflow again."
-            exit 1
-          fi
-      - name: Install dependencies
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"
+
+      - name: Install native dependencies
+        working-directory: native-app
         run: npm install
-      - name: Prepare uploaded CookForever icon
+
+      - name: Prepare current CookForever app icon
+        working-directory: native-app
         run: npm run prepare:assets
-      - name: Validate Expo project
-        run: npx expo config --type public
+
+      - name: Generate native Android project
+        working-directory: native-app
+        run: npx expo prebuild --platform android --non-interactive --clean
         env:
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
-      - name: Build signed Android APK with EAS
-        run: npx eas-cli@latest build --platform android --profile production --non-interactive --wait --json > build-result.json
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
           ANDROID_VERSION_CODE: ${{ github.run_number }}
-      - name: Download APK
+
+      - name: Find a previous private signing-key artifact
+        id: signing-artifact
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const workflow = await github.rest.actions.getWorkflow({
+              owner,
+              repo,
+              workflow_id: "build-android.yml"
+            });
+            const runs = await github.rest.actions.listWorkflowRuns({
+              owner,
+              repo,
+              workflow_id: workflow.data.id,
+              branch: "main",
+              status: "success",
+              per_page: 100
+            });
+            for (const run of runs.data.workflow_runs) {
+              if (run.id === context.runId) continue;
+              const response = await github.rest.actions.listWorkflowRunArtifacts({
+                owner,
+                repo,
+                run_id: run.id,
+                per_page: 100
+              });
+              const artifact = response.data.artifacts.find(item =>
+                item.name === "cookforever-private-android-signing" && !item.expired
+              );
+              if (artifact) {
+                core.setOutput("found", "true");
+                core.setOutput("run_id", String(run.id));
+                core.info("Reusing the existing private Android signing key.");
+                return;
+              }
+            }
+            core.setOutput("found", "false");
+            core.info("No previous signing artifact found; creating the first signing key.");
+
+      - name: Download existing private signing key
+        if: steps.signing-artifact.outputs.found == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: cookforever-private-android-signing
+          path: .signing
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.signing-artifact.outputs.run_id }}
+
+      - name: Create the first Android release signing key
+        if: steps.signing-artifact.outputs.found != 'true'
+        shell: bash
         run: |
-          BUILD_ID=$(node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('build-result.json','utf8'));const b=Array.isArray(d)?d[0]:(d.build||d);if(!b.id)process.exit(1);process.stdout.write(b.id)")
-          npx eas-cli@latest build:download --build-id "$BUILD_ID" --path ./CookForever.apk --non-interactive
+          set -euo pipefail
+          mkdir -p .signing
+          STORE_PASSWORD="$(openssl rand -hex 32)"
+          keytool -genkeypair -noprompt \
+            -storetype PKCS12 \
+            -keystore .signing/cookforever-upload.p12 \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$STORE_PASSWORD" \
+            -alias cookforever-upload \
+            -keyalg RSA \
+            -keysize 3072 \
+            -validity 10000 \
+            -dname "CN=CookForever Android, OU=Mobile, O=CookForever, C=PL"
+          {
+            printf 'KEYSTORE_PASSWORD=%s\n' "$STORE_PASSWORD"
+            printf 'KEY_ALIAS=cookforever-upload\n'
+          } > .signing/signing.env
+          chmod 600 .signing/cookforever-upload.p12 .signing/signing.env
+
+      - name: Keep the signing key private and available for future updates
+        uses: actions/upload-artifact@v4
+        with:
+          name: cookforever-private-android-signing
+          path: .signing/
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Configure release signing
+        working-directory: native-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          source ../.signing/signing.env
+          cp ../.signing/cookforever-upload.p12 android/app/cookforever-upload.p12
+          {
+            printf '\nMYAPP_UPLOAD_STORE_FILE=cookforever-upload.p12\n'
+            printf 'MYAPP_UPLOAD_STORE_PASSWORD=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'MYAPP_UPLOAD_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'MYAPP_UPLOAD_KEY_PASSWORD=%s\n' "$KEYSTORE_PASSWORD"
+          } >> android/gradle.properties
+          node scripts/configure-release-signing.mjs
+
+      - name: Build signed Android APK
+        working-directory: native-app/android
+        run: ./gradlew --no-daemon :app:assembleRelease
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
-      - name: Verify APK exists
-        run: test -s ./CookForever.apk
-      - name: Publish APK release
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+
+      - name: Verify APK signature and package
+        working-directory: native-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          mkdir -p release
+          cp "$APK" release/CookForever.apk
+          test -s release/CookForever.apk
+          sha256sum release/CookForever.apk
+
+      - name: Publish installable CookForever APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: cookforever-mobile-v${{ github.run_number }}
           name: CookForever 🥦 Android v${{ github.run_number }}
-          files: native-app/CookForever.apk
+          files: native-app/release/CookForever.apk
           generate_release_notes: true
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish OTA update for the newly built runtime
-        run: npx eas-cli@latest update --channel production --environment production --message "CookForever Android release ${{ github.sha }}" --non-interactive
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
