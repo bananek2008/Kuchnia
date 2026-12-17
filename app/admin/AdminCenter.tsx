@@ -5,7 +5,7 @@ import { Activity, BookOpen, Check, ChevronRight, CirclePlus, CookingPot, Folder
 import { addCategory, addRecipe, deleteCategory, deleteRecipe, renameCategory, setRecipePublished, updateRecipe } from "./actions";
 
 type Category = { id:number; name:string };
-type Step = { description:string; hasImage:boolean };
+type Step = { id?:number; description:string; hasImage:boolean };
 type Recipe = { id:number; title:string; description:string; ingredients:string; published:boolean; category_ids:number[]; category_names:string[]; image:boolean; prep_minutes:number|null; cook_minutes:number|null; servings:number|null; difficulty:string|null; steps:Step[] };
 type Tab = "overview" | "recipes" | "categories" | "settings";
 const languages = [
@@ -35,7 +35,7 @@ function RecipeEditor({recipe,categories,onClose}:{recipe:Recipe|null;categories
         <label className="cf-field"><span>Poziom trudności</span><select name="difficulty" defaultValue={recipe?.difficulty??""}><option value="">Nie określono</option><option value="easy">Łatwy</option><option value="medium">Średni</option><option value="hard">Trudny</option></select></label>
       </div>
       <div className="cf-steps-editor"><div className="cf-steps-head"><div><span className="cf-eyebrow">INSTRUKCJA</span><h3>Przygotowanie krok po kroku</h3><p>Każdy etap ma osobny opis i opcjonalne zdjęcie.</p></div><button type="button" className="cf-secondary-button" onClick={()=>setSteps(current=>[...current,{description:"",hasImage:false}])}><Plus size={16}/> Dodaj etap</button></div>
-        <div className="cf-step-list">{steps.map((step,index)=><div className="cf-step-edit" key={index}><div className="cf-step-number">{String(index+1).padStart(2,"0")}</div><div className="cf-step-fields">
+        <div className="cf-step-list">{steps.map((step,index)=><div className="cf-step-edit" key={index}><div className="cf-step-number">{String(index+1).padStart(2,"0")}</div><div className="cf-step-fields"><input type="hidden" name="step_id" value={step.id ?? ""}/>
           <label className="cf-field"><span>Opis etapu {index+1} *</span><textarea name="step_description" rows={3} required value={step.description} onChange={event=>setSteps(current=>current.map((item,i)=>i===index?{...item,description:event.target.value}:item))} placeholder="Opisz dokładnie, co należy zrobić."/></label>
           <label className="cf-field"><span>Zdjęcie etapu</span><input type="file" name="step_image" accept="image/*"/><small>{step.hasImage?"Dotychczasowe zdjęcie zostanie zachowane, jeśli nie wybierzesz nowego.":"Opcjonalne zdjęcie tego etapu (maks. 5 MB)."}</small></label>
         </div>{steps.length>1&&<button type="button" className="cf-step-remove" onClick={()=>setSteps(current=>current.filter((_,i)=>i!==index))} aria-label="Usuń etap"><Trash2 size={16}/></button>}</div>)}</div>
@@ -59,7 +59,7 @@ export default function AdminCenter({categories,recipes,email}:{categories:Categ
     {id:"categories",label:"Kategorie",icon:FolderOpen},{id:"settings",label:"Ustawienia",icon:Settings2}
   ];
   return <div className="cf-admin-shell">
-    <header className="cf-admin-topbar"><Brand/><div className="cf-admin-user"><div className="cf-user-avatar">A</div><div><b>Administrator</b><small>{email}</small></div><form action="/api/logout"><button className="cf-logout-button" type="button" onClick={async()=>{const {authClient}=await import("@/lib/auth-client");await authClient.signOut();window.location.href="/";}}>Wyloguj</button></form></div></header>
+    <header className="cf-admin-topbar"><Brand/><div className="cf-admin-user"><div className="cf-user-avatar">A</div><div><b>Administrator</b><small>{email}</small></div><button className="cf-logout-button" type="button" onClick={async()=>{const {authClient}=await import("@/lib/auth-client");await authClient.signOut();window.location.href="/";}}>Wyloguj</button></div></header>
     <div className="cf-admin-layout"><aside className="cf-sidebar"><div className="cf-sidebar-title">CENTRUM ZARZĄDZANIA</div><nav>{tabs.map(item=>{const Icon=item.icon;return <button key={item.id} className={tab===item.id?"active":""} onClick={()=>{setTab(item.id);setCreating(false);setEditing(null);}}><Icon size={18}/><span>{item.label}</span>{tab===item.id&&<ChevronRight size={15} className="cf-tab-arrow"/>}</button>;})}</nav><div className="cf-sidebar-bottom"><ShieldCheck size={17}/><span>Bezpieczna sesja administratora</span></div></aside>
       <main className="cf-admin-main"><div className="cf-page-transition" key={tab}>
         {tab==="overview"&&<section><div className="cf-page-heading"><div><span className="cf-eyebrow">COOKFOREVER / CENTRUM</span><h1>Witaj w panelu</h1><p>Zarządzaj zawartością swojej kulinarnej platformy.</p></div><button onClick={openNew} className="cf-primary-button"><CirclePlus size={17}/> Dodaj przepis</button></div>
