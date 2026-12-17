@@ -1,8 +1,149 @@
 "use server";
-import {auth} from "@/lib/auth";import {ensureSchema,sql} from "@/lib/db";import {headers} from "next/headers";import {revalidatePath} from "next/cache";import {redirect} from "next/navigation";
-async function requireAdmin(){const s=await auth.api.getSession({headers:await headers()});if(s?.user?.email?.toLowerCase()!=="bartoszekyt79@gmail.com"||(s.user as {role?:string}).role!=="admin")redirect("/logowanie");}
-export async function addCategory(d:FormData){await requireAdmin();await ensureSchema();const n=String(d.get("name")??"").trim();if(!n)return;await sql`INSERT INTO categories(name) VALUES(${n}) ON CONFLICT(name) DO NOTHING`;revalidatePath("/admin");}
-export async function deleteCategory(d:FormData){await requireAdmin();await ensureSchema();const id=Number(d.get("id"));if(Number.isSafeInteger(id)&&id>0)await sql`DELETE FROM categories WHERE id=${id}`;revalidatePath("/admin");}
-export async function addRecipe(d:FormData){await requireAdmin();await ensureSchema();const title=String(d.get("title")??"").trim(),description=String(d.get("description")??"").trim(),ingredients=String(d.get("ingredients")??"").trim(),steps=String(d.get("steps")??"").trim(),category=String(d.get("category")??"");if(!title||!ingredients||!steps)return;const categoryId=category?Number(category):null;const image=d.get("image");let imageData:string|null=null;if(image instanceof File&&image.size>0){if(!image.type.startsWith("image/")||image.size>4*1024*1024)throw new Error("Zdjęcie musi być obrazem do 4 MB.");imageData=`data:${image.type};base64,${Buffer.from(await image.arrayBuffer()).toString("base64")}`;}await sql`INSERT INTO recipes(title,description,ingredients,steps,category_id,image_data) VALUES(${title},${description},${ingredients},${steps},${categoryId},${imageData})`;revalidatePath("/admin");revalidatePath("/");}
-export async function toggleRecipe(d:FormData){await requireAdmin();await ensureSchema();const id=Number(d.get("id"));if(Number.isSafeInteger(id)&&id>0)await sql`UPDATE recipes SET published=NOT published WHERE id=${id}`;revalidatePath("/admin");revalidatePath("/");}
-export async function deleteRecipe(d:FormData){await requireAdmin();await ensureSchema();const id=Number(d.get("id"));if(Number.isSafeInteger(id)&&id>0)await sql`DELETE FROM recipes WHERE id=${id}`;revalidatePath("/admin");revalidatePath("/");}
+
+import { auth } from "@/lib/auth";
+import { ensureSchema, sql } from "@/lib/db";
+import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+async function requireAdmin() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (session?.user?.email?.toLowerCase() !== "bartoszekyt79@gmail.com" ||
+      (session.user as { role?: string }).role !== "admin") redirect("/logowanie");
+}
+
+function optionalNumber(value: FormDataEntryValue | null) {
+  if (value === null || String(value).trim() === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+async function readImage(value: FormDataEntryValue | null): Promise<string | null> {
+  if (!(value instanceof File) || value.size === 0) return null;
+  if (!value.type.startsWith("image/")) throw new Error("Przesłany plik musi być zdjęciem.");
+  if (value.size > 5 * 1024 * 1024) throw new Error("Zdjęcie może mieć maksymalnie 5 MB.");
+  return `data:${value.type};base64,${Buffer.from(await value.arrayBuffer()).toString("base64")}`;
+}
+
+function selectedCategoryIds(data: FormData) {
+  return [...new Set(data.getAll("category_ids").map(Number).filter(id => Number.isSafeInteger(id) && id > 0))];
+}
+
+async function replaceRecipeSteps(recipeId: number, data: FormData, oldImages: string[] = []) {
+  const descriptions = data.getAll("step_description").map(value => String(value).trim());
+  const files = data.getAll("step_image");
+  if (descriptions.length > 30) throw new Error("Przepis może mieć maksymalnie 30 etapów.");
+  await sql`DELETE FROM recipe_steps WHERE recipe_id = ${recipeId}`;
+  let order = 0;
+  for (let index = 0; index < descriptions.length; index++) {
+    const description = descriptions[index];
+    if (!description) continue;
+    const uploaded = await readImage(files[index] ?? null);
+    const imageData = uploaded ?? oldImages[index] ?? null;
+    order++;
+    await sql`INSERT INTO recipe_steps(recipe_id,step_number,description,image_data)
+      VALUES(${recipeId},${order},${description},${imageData})`;
+  }
+}
+
+async function refreshRecipePaths(id?: number) {
+  revalidatePath("/");
+  revalidatePath("/admin");
+  revalidatePath("/przepisy");
+  if (id) revalidatePath(`/przepis/${id}`);
+}
+
+export async function addCategory(data: FormData) {
+  await requireAdmin(); await ensureSchema();
+  const name = String(data.get("name") ?? "").trim();
+  if (!name || name.length > 80) return;
+  await sql`INSERT INTO categories(name) VALUES(${name}) ON CONFLICT(name) DO NOTHING`;
+  await refreshRecipePaths();
+}
+
+export async function renameCategory(data: FormData) {
+  await requireAdmin(); await ensureSchema();
+  const id = Number(data.get("id"));
+  const name = String(data.get("name") ?? "").trim();
+  if (!Number.isSafeInteger(id) || id < 1 || !name || name.length > 80) return;
+  await sql`UPDATE categories SET name=${name} WHERE id=${id}`;
+  await refreshRecipePaths();
+}
+
+export async function deleteCategory(data: FormData) {
+  await requireAdmin(); await ensureSchema();
+  const id = Number(data.get("id"));
+  if (Number.isSafeInteger(id) && id > 0) await sql`DELETE FROM categories WHERE id=${id}`;
+  await refreshRecipePaths();
+}
+
+export async function addRecipe(data: FormData) {
+  await requireAdmin(); await ensureSchema();
+  const title = String(data.get("title") ?? "").trim();
+  const description = String(data.get("description") ?? "").trim();
+  const ingredients = String(data.get("ingredients") ?? "").trim();
+  const descriptions = data.getAll("step_description").map(value => String(value).trim()).filter(Boolean);
+  const oldStepsText = String(data.get("steps") ?? "").trim();
+  const categoryIds = selectedCategoryIds(data);
+  if (!title || !ingredients || (!descriptions.length && !oldStepsText)) return;
+  const mainImage = await readImage(data.get("image"));
+  const prep = optionalNumber(data.get("prep_minutes"));
+  const cook = optionalNumber(data.get("cook_minutes"));
+  const servings = optionalNumber(data.get("servings"));
+  const difficultyValue = String(data.get("difficulty") ?? "");
+  const difficulty = ["easy","medium","hard"].includes(difficultyValue) ? difficultyValue : null;
+  const legacySteps = descriptions.length ? descriptions.join("\\n") : oldStepsText;
+  const rows = await sql`INSERT INTO recipes(title,description,ingredients,steps,category_id,image_data,prep_minutes,cook_minutes,servings,difficulty)
+    VALUES(${title},${description},${ingredients},${legacySteps},${categoryIds[0] ?? null},${mainImage},${prep},${cook},${servings},${difficulty})
+    RETURNING id`;
+  const recipeId = Number(rows[0].id);
+  for (const categoryId of categoryIds) await sql`INSERT INTO recipe_categories(recipe_id,category_id) VALUES(${recipeId},${categoryId}) ON CONFLICT DO NOTHING`;
+  await replaceRecipeSteps(recipeId, data);
+  await refreshRecipePaths(recipeId);
+}
+
+export async function updateRecipe(data: FormData) {
+  await requireAdmin(); await ensureSchema();
+  const id = Number(data.get("id"));
+  if (!Number.isSafeInteger(id) || id < 1) return;
+  const title = String(data.get("title") ?? "").trim();
+  const description = String(data.get("description") ?? "").trim();
+  const ingredients = String(data.get("ingredients") ?? "").trim();
+  const stepDescriptions = data.getAll("step_description").map(value => String(value).trim()).filter(Boolean);
+  const legacySteps = stepDescriptions.join("\\n");
+  const categoryIds = selectedCategoryIds(data);
+  if (!title || !ingredients || !stepDescriptions.length) return;
+  const uploadedMainImage = await readImage(data.get("image"));
+  const oldRecipe = await sql`SELECT image_data FROM recipes WHERE id=${id}`;
+  if (!oldRecipe.length) return;
+  const mainImage = uploadedMainImage ?? oldRecipe[0].image_data ?? null;
+  const oldSteps = await sql`SELECT image_data FROM recipe_steps WHERE recipe_id=${id} ORDER BY step_number`;
+  const oldStepImages = oldSteps.map(row => row.image_data as string | null ?? null);
+  const prep = optionalNumber(data.get("prep_minutes"));
+  const cook = optionalNumber(data.get("cook_minutes"));
+  const servings = optionalNumber(data.get("servings"));
+  const difficultyValue = String(data.get("difficulty") ?? "");
+  const difficulty = ["easy","medium","hard"].includes(difficultyValue) ? difficultyValue : null;
+  await sql`UPDATE recipes SET title=${title},description=${description},ingredients=${ingredients},steps=${legacySteps},
+    category_id=${categoryIds[0] ?? null},image_data=${mainImage},prep_minutes=${prep},cook_minutes=${cook},servings=${servings},difficulty=${difficulty}
+    WHERE id=${id}`;
+  await sql`DELETE FROM recipe_categories WHERE recipe_id=${id}`;
+  for (const categoryId of categoryIds) await sql`INSERT INTO recipe_categories(recipe_id,category_id) VALUES(${id},${categoryId}) ON CONFLICT DO NOTHING`;
+  await replaceRecipeSteps(id, data, oldStepImages);
+  await refreshRecipePaths(id);
+}
+
+export async function setRecipePublished(data: FormData) {
+  await requireAdmin(); await ensureSchema();
+  const id = Number(data.get("id"));
+  const published = data.get("published") === "true";
+  if (Number.isSafeInteger(id) && id > 0) await sql`UPDATE recipes SET published=${published} WHERE id=${id}`;
+  await refreshRecipePaths(id);
+}
+
+export async function deleteRecipe(data: FormData) {
+  await requireAdmin(); await ensureSchema();
+  const id = Number(data.get("id"));
+  if (Number.isSafeInteger(id) && id > 0) await sql`DELETE FROM recipes WHERE id=${id}`;
+  await refreshRecipePaths();
+}
