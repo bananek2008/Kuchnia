@@ -46,3 +46,7 @@ Wymagane zmienne:
 - `BETTER_AUTH_URL`
 
 `npm install` oraz `npm run dev`.
+
+
+## Automated checks
+The GitHub Actions workflow `Validate CookForever native app` verifies Expo configuration and creates an Android JS bundle whenever `native-app/` changes. The signed APK workflow publishes the installer and OTA updates after EAS credentials are connected.
