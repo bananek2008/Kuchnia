@@ -5,13 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "native-app/package.json"
-      - "native-app/package-lock.json"
-      - "native-app/app.json"
-      - "native-app/app.config.ts"
-      - "native-app/eas.json"
-      - "native-app/assets/**"
-      - "native-app/scripts/prepare-assets.mjs"
+      - "native-app/**"
       - "public/cookforever-logo.webp"
 
 permissions:
@@ -57,6 +51,7 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
       - name: Download APK
         if: steps.credentials.outputs.available == 'true'
         run: |
