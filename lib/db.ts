@@ -1,8 +1,7 @@
 import postgres from "postgres";
 
 const url = process.env.DATABASE_URL;
-if (!url) throw new Error("Brak DATABASE_URL. Podłącz bazę Neon do projektu Vercel.");
-export const sql = postgres(url, { ssl: "require", max: 5, idle_timeout: 20 });
+export const sql = postgres(url ?? "postgres://placeholder:placeholder@localhost:5432/placeholder", { ssl: "require", max: 5, max_lifetime: 60, idle_timeout: 20 });
 
 let initialized: Promise<void> | undefined;
 export function ensureSchema() {
