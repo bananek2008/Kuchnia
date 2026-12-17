@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Activity, BookOpen, Check, ChevronRight, CirclePlus, CookingPot, FolderOpen, Globe2, LayoutDashboard, Pencil, Plus, Search, Settings2, ShieldCheck, Trash2, UploadCloud, X } from "lucide-react";
-import { addCategory, addRecipe, deleteCategory, deleteRecipe, renameCategory, setRecipePublished, updateRecipe } from "./actions";
+import { addCategory, addRecipe, deleteCategory, deleteRecipe, renameCategory, setRecipePublished, updateRecipe, saveBranding } from "./actions";
+import SiteBrand from "@/components/SiteBrand";
 
 type Category = { id:number; name:string };
 type Step = { id?:number; description:string; hasImage:boolean };
@@ -14,7 +15,7 @@ const languages = [
   ["zh","中文（简体）","Chinese"],["ar","العربية","Arabic"],["hi","हिन्दी","Hindi"]
 ] as const;
 
-function Brand(){return <a className="brand" href="/" aria-label="CookForever"><span className="brand-mark"><CookingPot size={20}/></span><span>Cook<span className="brand-accent">Forever</span></span></a>;}
+function Brand(){return <SiteBrand href="/" size="large"/>;}
 
 function RecipeEditor({recipe,categories,onClose}:{recipe:Recipe|null;categories:Category[];onClose:()=>void}){
   const [steps,setSteps]=useState<Step[]>(recipe?.steps?.length?recipe.steps:[{description:"",hasImage:false}]);
@@ -45,7 +46,7 @@ function RecipeEditor({recipe,categories,onClose}:{recipe:Recipe|null;categories
   </section>;
 }
 
-export default function AdminCenter({categories,recipes,email}:{categories:Category[];recipes:Recipe[];email:string}){
+export default function AdminCenter({categories,recipes,email,logoData,appIconData}:{categories:Category[];recipes:Recipe[];email:string;logoData:string|null;appIconData:string|null}){
   const [tab,setTab]=useState<Tab>("overview");
   const [editing,setEditing]=useState<Recipe|null>(null);
   const [creating,setCreating]=useState(false);
@@ -80,7 +81,16 @@ export default function AdminCenter({categories,recipes,email}:{categories:Categ
           </section>
         </section>}
         {tab==="settings"&&<section><div className="cf-page-heading"><div><span className="cf-eyebrow">PERSONALIZACJA PLATFORMY</span><h1>Ustawienia</h1><p>Zarządzaj językiem i podstawowymi preferencjami.</p></div></div>
-          <section className="cf-panel-card cf-settings-card"><div className="cf-settings-icon"><Globe2 size={23}/></div><div><h2>Języki platformy</h2><p>CookForever udostępnia 10 wersji językowych. Polski pozostaje językiem źródłowym przepisów.</p></div><label className="cf-field"><span>Domyślny język interfejsu</span><select value={language} onChange={e=>{setLanguage(e.target.value);localStorage.setItem("cookforever-language",e.target.value);document.cookie="cookforever-language="+e.target.value+"; path=/; max-age=31536000; samesite=lax";}}>{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select></label>
+          <section className="cf-panel-card cf-settings-card">
+            <div className="cf-branding-settings"><div><span className="cf-eyebrow">WYGLĄD MARKI</span><h2>Logo strony i ikona aplikacji</h2><p>Wgraj własne grafiki. Logo zostanie użyte we wszystkich nagłówkach i stopkach CookForever, a ikona będzie wykorzystywana w instalatorze aplikacji po ponownym zbudowaniu APK.</p></div>
+              <form action={saveBranding} className="cf-branding-upload-grid">
+                <label className="cf-brand-upload"><span>Logo strony</span><div className="cf-brand-preview">{logoData?<img src={logoData} alt="Aktualne logo CookForever"/>:<span>CookForever</span>}</div><input name="logo_file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"/><small>PNG, JPG, WebP lub SVG. Maks. 2,5 MB. Używane w każdym miejscu strony.</small></label>
+                <label className="cf-brand-upload"><span>Ikona aplikacji</span><div className="cf-app-icon-preview">{appIconData?<img src={appIconData} alt="Aktualna ikona aplikacji"/>:<CookingPot size={34}/>}</div><input name="app_icon_file" type="file" accept="image/png,image/jpeg,image/webp"/><small>Najlepiej kwadratowy PNG. Zmiana ikony wymaga nowego APK.</small></label>
+                <button className="cf-primary-button" type="submit"><UploadCloud size={16}/> Zapisz grafiki</button>
+              </form>
+            </div>
+            <div className="cf-settings-divider"/>
+            <div className="cf-settings-icon"><Globe2 size={23}/></div><div><h2>Języki platformy</h2><p>CookForever udostępnia 10 wersji językowych. Polski pozostaje językiem źródłowym przepisów.</p></div><label className="cf-field"><span>Domyślny język interfejsu</span><select value={language} onChange={e=>{setLanguage(e.target.value);localStorage.setItem("cookforever-language",e.target.value);document.cookie="cookforever-language="+e.target.value+"; path=/; max-age=31536000; samesite=lax";}}>{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select></label>
             <div className="cf-language-list">{languages.map(([code,label,english])=><div key={code}><span className="cf-language-code">{code.toUpperCase()}</span><div><b>{label}</b><small>{english}</small></div>{code==="pl"&&<span className="cf-language-default">Domyślny</span>}</div>)}</div><p className="cf-settings-note">Wybór języka na stronie głównej jest dostępny w rozwijanym menu. Interfejs obsługuje wszystkie języki; oryginalna treść przepisów jest zapisana po polsku.</p></section>
         </section>}
       </div></main>
