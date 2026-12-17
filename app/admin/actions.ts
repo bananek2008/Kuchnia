@@ -157,3 +157,26 @@ export async function deleteRecipe(data: FormData) {
   if (Number.isSafeInteger(id) && id > 0) await sql`DELETE FROM recipes WHERE id=${id}`;
   await refreshRecipePaths();
 }
+
+export async function saveBranding(data: FormData) {
+  await requireAdmin(); await ensureSchema();
+  const updates: Array<[string, FormDataEntryValue | null]> = [
+    ["logo", data.get("logo_file")],
+    ["app_icon", data.get("app_icon_file")],
+  ];
+  for (const [key, file] of updates) {
+    if (!(file instanceof File) || file.size === 0) continue;
+    if (!file.type.startsWith("image/")) throw new Error("Plik logo musi być obrazem.");
+    if (file.size > 2.5 * 1024 * 1024) throw new Error("Każdy obraz może mieć maksymalnie 2,5 MB.");
+    const image = await readImage(file);
+    if (!image) continue;
+    await sql`INSERT INTO site_settings(key,value,updated_at)
+      VALUES(${key},${image},NOW())
+      ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()`;
+  }
+  revalidatePath("/");
+  revalidatePath("/centrum");
+  revalidatePath("/admin");
+  revalidatePath("/przepisy");
+  revalidatePath("/aplikacja");
+}
