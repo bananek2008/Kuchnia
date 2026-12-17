@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ExpoConfig } from "expo/config";
 
-const backgroundPath = path.join(__dirname, "assets", "icon-background.json");
+const backgroundPath = path.join(process.cwd(), "assets", "icon-background.json");
 let iconBackground = "#F7F8F3";
 
 try {
