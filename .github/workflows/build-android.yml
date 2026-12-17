@@ -26,19 +26,31 @@ jobs:
           cache: npm
           cache-dependency-path: native-app/package.json
       - name: Check Expo credentials
+        id: credentials
         run: |
-          test -n "${{ secrets.EXPO_TOKEN }}" || (echo "Missing repository secret EXPO_TOKEN" && exit 1)
-          test -n "${{ secrets.EAS_PROJECT_ID }}" || (echo "Missing repository secret EAS_PROJECT_ID" && exit 1)
+          if [[ -z "$EXPO_TOKEN" || -z "$EAS_PROJECT_ID" ]]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Android APK build skipped. Add EXPO_TOKEN and EAS_PROJECT_ID in repository Actions secrets, then run this workflow manually."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
       - name: Install dependencies
+        if: steps.credentials.outputs.available == 'true'
         run: npm install
       - name: Prepare uploaded CookForever icon
+        if: steps.credentials.outputs.available == 'true'
         run: npm run prepare:assets
       - name: Build signed Android APK with EAS
+        if: steps.credentials.outputs.available == 'true'
         run: npx eas-cli@latest build --platform android --profile production --non-interactive --wait --json > build-result.json
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
       - name: Download APK
+        if: steps.credentials.outputs.available == 'true'
         run: |
           BUILD_ID=$(node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('build-result.json','utf8'));const b=Array.isArray(d)?d[0]:(d.build||d);if(!b.id)process.exit(1);process.stdout.write(b.id)")
           npx eas-cli@latest build:download --build-id "$BUILD_ID" --path ./CookForever.apk --non-interactive
@@ -46,6 +58,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
       - name: Publish APK release
+        if: steps.credentials.outputs.available == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: cookforever-mobile-v${{ github.run_number }}
@@ -56,6 +69,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish over-the-air app update
+        if: steps.credentials.outputs.available == 'true'
         run: npx eas-cli@latest update --channel production --message "CookForever mobile update ${{ github.sha }}" --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
