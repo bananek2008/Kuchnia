@@ -30,3 +30,21 @@ export const homeTranslations: Record<LanguageCode, {
   ar: {eyebrow:"مساحتك للطهي",title:"لكل نكهة حكاية\nتُروى.",intro:"اكتشف الوصفات واحفظها وأنشئها. مكان واحد لكل النكهات التي تستحق التذكر.",search:"ابحث عن طبق أو مكوّن أو فئة…",explore:"اكتشف الوصفات",empty:"هذه مجرد البداية.",emptyText:"مكتبة CookForever تنتظر أولى وصفاتها. اكتشف نكهات من جميع أنحاء العالم.",admin:"لوحة الإدارة",categories:"الفئات",favorites:"المفضلة",time:"وقت التحضير",difficulty:"الصعوبة",footer:"صُنع بحب للطعام.",all:"كل الوصفات",filters:"تصفية",login:"تسجيل الدخول",register:"إنشاء حساب",logout:"تسجيل الخروج",viewRecipe:"عرض الوصفة",minutes:"دقيقة",servings:"حصص",noResults:"لم يتم العثور على وصفات.",selectLanguage:"اللغة",about:"اكتشف نكهتك"},
   hi: {eyebrow:"आपकी पाक दुनिया",title:"हर स्वाद की अपनी\nएक कहानी है।",intro:"रेसिपी खोजें, सहेजें और बनाएँ। यादगार स्वादों के लिए एक ही जगह।",search:"व्यंजन, सामग्री या श्रेणी खोजें…",explore:"रेसिपी खोजें",empty:"यह तो बस शुरुआत है।",emptyText:"CookForever लाइब्रेरी पहली रेसिपी का इंतज़ार कर रही है। दुनिया भर के स्वाद खोजें।",admin:"प्रशासन पैनल",categories:"श्रेणियाँ",favorites:"पसंदीदा",time:"तैयारी का समय",difficulty:"कठिनाई",footer:"खाने के प्यार से बनाया गया।",all:"सभी रेसिपी",filters:"फ़िल्टर",login:"लॉग इन",register:"खाता बनाएँ",logout:"लॉग आउट",viewRecipe:"रेसिपी देखें",minutes:"मिनट",servings:"परोसने",noResults:"कोई रेसिपी नहीं मिली।",selectLanguage:"भाषा",about:"अपना स्वाद खोजें"},
 };
+
+
+export const recipeDetailTranslations: Record<LanguageCode, {
+  back:string; recipe:string; prepTime:string; cookTime:string; servings:string;
+  difficulty:string; easy:string; medium:string; hard:string; ingredients:string;
+  preparation:string; stage:string;
+}> = {
+  pl:{back:"Wszystkie przepisy",recipe:"PRZEPIS",prepTime:"min przygotowania",cookTime:"min gotowania",servings:"porcji",difficulty:"Poziom trudności",easy:"Łatwy",medium:"Średni",hard:"Trudny",ingredients:"Składniki",preparation:"Przygotowanie",stage:"Etap"},
+  en:{back:"All recipes",recipe:"RECIPE",prepTime:"min prep",cookTime:"min cooking",servings:"servings",difficulty:"Difficulty",easy:"Easy",medium:"Medium",hard:"Hard",ingredients:"Ingredients",preparation:"Preparation",stage:"Step"},
+  es:{back:"Todas las recetas",recipe:"RECETA",prepTime:"min de preparación",cookTime:"min de cocción",servings:"porciones",difficulty:"Dificultad",easy:"Fácil",medium:"Media",hard:"Difícil",ingredients:"Ingredientes",preparation:"Preparación",stage:"Paso"},
+  de:{back:"Alle Rezepte",recipe:"REZEPT",prepTime:"Min. Vorbereitung",cookTime:"Min. Kochzeit",servings:"Portionen",difficulty:"Schwierigkeit",easy:"Einfach",medium:"Mittel",hard:"Schwierig",ingredients:"Zutaten",preparation:"Zubereitung",stage:"Schritt"},
+  fr:{back:"Toutes les recettes",recipe:"RECETTE",prepTime:"min de préparation",cookTime:"min de cuisson",servings:"portions",difficulty:"Difficulté",easy:"Facile",medium:"Moyenne",hard:"Difficile",ingredients:"Ingrédients",preparation:"Préparation",stage:"Étape"},
+  pt:{back:"Todas as receitas",recipe:"RECEITA",prepTime:"min de preparação",cookTime:"min de cozedura",servings:"porções",difficulty:"Dificuldade",easy:"Fácil",medium:"Média",hard:"Difícil",ingredients:"Ingredientes",preparation:"Preparação",stage:"Etapa"},
+  it:{back:"Tutte le ricette",recipe:"RICETTA",prepTime:"min di preparazione",cookTime:"min di cottura",servings:"porzioni",difficulty:"Difficoltà",easy:"Facile",medium:"Media",hard:"Difficile",ingredients:"Ingredienti",preparation:"Preparazione",stage:"Passaggio"},
+  zh:{back:"全部食谱",recipe:"食谱",prepTime:"分钟准备",cookTime:"分钟烹饪",servings:"份",difficulty:"难度",easy:"简单",medium:"中等",hard:"困难",ingredients:"食材",preparation:"制作步骤",stage:"步骤"},
+  ar:{back:"جميع الوصفات",recipe:"وصفة",prepTime:"دقيقة للتحضير",cookTime:"دقيقة للطهي",servings:"حصص",difficulty:"الصعوبة",easy:"سهل",medium:"متوسط",hard:"صعب",ingredients:"المكونات",preparation:"طريقة التحضير",stage:"الخطوة"},
+  hi:{back:"सभी रेसिपी",recipe:"रेसिपी",prepTime:"मिनट तैयारी",cookTime:"मिनट पकाने का समय",servings:"परोसने",difficulty:"कठिनाई",easy:"आसान",medium:"मध्यम",hard:"कठिन",ingredients:"सामग्री",preparation:"बनाने की विधि",stage:"चरण"}
+};
