@@ -164,8 +164,10 @@ export async function saveBranding(data: FormData) {
     ["logo", data.get("logo_file")],
     ["app_icon", data.get("app_icon_file")],
   ];
-  for (const [key, file] of updates) {
-    if (!(file instanceof File) || file.size === 0) continue;
+  const uploads = updates.filter((item): item is [string, File] => item[1] instanceof File && item[1].size > 0);
+  const totalSize = uploads.reduce((sum, item) => sum + item[1].size, 0);
+  if (totalSize > 3 * 1024 * 1024) throw new Error("Łączny rozmiar logo i ikony nie może przekraczać 3 MB.");
+  for (const [key, file] of uploads) {
     if (!file.type.startsWith("image/")) throw new Error("Plik logo musi być obrazem.");
     if (file.size > 2.5 * 1024 * 1024) throw new Error("Każdy obraz może mieć maksymalnie 2,5 MB.");
     const image = await readImage(file);
