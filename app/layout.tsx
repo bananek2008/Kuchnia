@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CookForever 🥦 — pobierz aplikację",
-  description: "Pobierz aplikację CookForever 🥦 na Androida.",
+  title: "CookForever 🥦 — Twoja kulinarna przestrzeń",
+  description: "Odkrywaj przepisy, zarządzaj swoim kontem i korzystaj z CookForever.",
   applicationName: "CookForever 🥦",
   appleWebApp: {
     capable: true,
