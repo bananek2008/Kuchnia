@@ -1,0 +1,53 @@
+name: CookForever mobile app updates
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "native-app/App.tsx"
+      - "native-app/lib/**"
+      - "native-app/components/**"
+      - "native-app/screens/**"
+      - "native-app/hooks/**"
+
+permissions:
+  contents: read
+
+jobs:
+  publish-update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: native-app/package.json
+      - name: Check Expo credentials
+        id: credentials
+        shell: bash
+        run: |
+          if [[ -z "$EXPO_TOKEN" || -z "$EAS_PROJECT_ID" ]]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::OTA update skipped. Add EXPO_TOKEN and EAS_PROJECT_ID to GitHub Actions secrets to enable automatic mobile updates."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+      - name: Install dependencies
+        if: steps.credentials.outputs.available == 'true'
+        run: npm install
+      - name: Publish over-the-air update
+        if: steps.credentials.outputs.available == 'true'
+        run: npx eas-cli@latest update --channel production --message "CookForever app update ${{ github.sha }}" --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
