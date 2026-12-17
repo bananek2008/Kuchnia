@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { ArrowLeft, ChefHat, Clock3, Users } from "lucide-react";
 import { ensureSchema, sql } from "@/lib/db";
 import { languageOptions, recipeDetailTranslations, type LanguageCode } from "@/lib/i18n";
+import SiteBrand from "@/components/SiteBrand";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
   const difficulty = recipe.difficulty === "easy" ? t.easy : recipe.difficulty === "medium" ? t.medium : recipe.difficulty === "hard" ? t.hard : null;
 
   return <main className="cf-recipe-page" lang={language} dir={direction}>
-    <header className="cf-detail-top"><Link href="/" className="cf-detail-brand"><span className="brand-mark"><ChefHat size={20}/></span><span>Cook<span className="brand-accent">Forever</span></span></Link><Link href="/" className="cf-back-link"><ArrowLeft size={16}/> {t.back}</Link></header>
+    <header className="cf-detail-top"><SiteBrand href="/" size="large"/><Link href="/" className="cf-back-link"><ArrowLeft size={16}/> {t.back}</Link></header>
     <article className="cf-recipe-detail">
       <div className="cf-detail-hero">
         <div className="cf-detail-intro"><div className="cf-eyebrow">COOKFOREVER / {t.recipe}</div><div className="cf-detail-categories">{categories.map(c=><span key={c.id}>{c.name}</span>)}</div><h1>{recipe.title}</h1>{recipe.description&&<p>{recipe.description}</p>}
@@ -53,6 +54,6 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
         <section className="cf-instructions"><div className="cf-eyebrow">{t.preparation}</div><h2>{t.preparation}</h2>{oldSteps.map((step,index)=><article className="cf-detail-step" key={step.step_number}><div className="cf-detail-step-number">{String(index+1).padStart(2,"0")}</div><div className="cf-detail-step-body"><h3>{t.stage} {index+1}</h3><p>{step.description}</p>{step.image_data&&<img src={String(step.image_data)} alt={t.stage+" "+(index+1)} loading="lazy"/>}</div></article>)}</section>
       </div>
     </article>
-    <footer className="cf-detail-footer"><Link href="/">CookForever</Link><span>Stworzone z miłości do jedzenia.</span></footer>
+    <footer className="cf-detail-footer"><SiteBrand href="/" size="small"/><span>Stworzone z miłości do jedzenia.</span></footer>
   </main>;
 }
