@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "CookForever 🥦",
+    "name": "CookForever",
     "slug": "cookforever-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -27,9 +27,6 @@
       "bundleIdentifier": "pl.cookforever.mobile",
       "supportsTablet": true
     },
-    "plugins": [
-      "expo-secure-store"
-    ],
     "updates": {
       "enabled": false
     },
