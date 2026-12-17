@@ -45,7 +45,7 @@ export default async function AdminPage() {
       id: Number(step.id), description: step.description as string, hasImage: Boolean(step.has_image)
     })).length ? stepRows.filter(step => Number(step.recipe_id) === Number(row.id)).map(step => ({
       id: Number(step.id), description: step.description as string, hasImage: Boolean(step.has_image)
-    })) : String(row.steps ?? "").split(/\\r?\\n/).map((description: string) => description.trim()).filter(Boolean).map((description: string) => ({description,hasImage:false}))
+    })) : String(row.steps ?? "").split(/\r?\n/).map((description: string) => description.trim()).filter(Boolean).map((description: string) => ({description,hasImage:false}))
   }));
   const categories = categoryRows.map(row => ({ id: Number(row.id), name: row.name as string }));
 
