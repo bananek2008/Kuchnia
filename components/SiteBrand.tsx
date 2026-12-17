@@ -11,7 +11,7 @@ export default function SiteBrand({href="/",size="large",showText=true}:Props) {
     let active=true;
     fetch("/api/site-assets",{cache:"no-store"})
       .then(response=>response.ok?response.json():null)
-      .then(data=>{if(active&&typeof data?.logo==="string")setLogo(data.logo);})
+      .then(data=>{if(active&&typeof data?.appIcon==="string")setLogo(data.appIcon);})
       .catch(()=>{});
     return ()=>{active=false;};
   },[]);
