@@ -10,10 +10,10 @@ export async function GET(_request:Request,{params}:{params:Promise<{asset:strin
   try{
     await ensureSchema();
     const rows=await sql`SELECT value FROM site_settings WHERE key=${key} LIMIT 1`;
-    if(!rows.length)return new NextResponse(null,{status:404});
+    if(!rows.length)return NextResponse.redirect(new URL("/cookforever.svg",_request.url),302);
     const value=String(rows[0].value);
     const match=value.match(/^data:([^;]+);base64,(.+)$/);
-    if(!match)return new NextResponse(null,{status:404});
+    if(!match)return NextResponse.redirect(new URL("/cookforever.svg",_request.url),302);
     return new NextResponse(Buffer.from(match[2],"base64"),{
       headers:{"Content-Type":match[1],"Cache-Control":"public, max-age=60, stale-while-revalidate=300"}
     });
