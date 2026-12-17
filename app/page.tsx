@@ -1,4 +1,4 @@
-import NavigationCenter from "./centrum/page";
+import NavigationCenter from "./centrum/NavigationCenter";
 
 export default function Home() {
   return <NavigationCenter />;
