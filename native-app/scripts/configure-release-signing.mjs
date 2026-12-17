@@ -52,7 +52,7 @@ function findBlock(text, expression, startAt = 0) {
       i++;
       continue;
     }
-    if (ch === "'" || ch === '"' || ch === "`") {
+    if (ch === "'" || ch === '"' || ch === "\`") {
       quote = ch;
       continue;
     }
@@ -65,29 +65,33 @@ function findBlock(text, expression, startAt = 0) {
   throw new Error("Niezamknięty blok Gradle: " + expression);
 }
 
-const signingConfigs = findBlock(source, /signingConfigs\\s*\\{/m);
+const signingConfigs = findBlock(source, /signingConfigs\s*\{/m);
 if (!signingConfigs) throw new Error("Brak signingConfigs w android/app/build.gradle.");
 const signingBody = source.slice(signingConfigs.open + 1, signingConfigs.close);
-if (!/\\brelease\\s*\\{/m.test(signingBody)) {
+
+if (!/\brelease\s*\{/m.test(signingBody)) {
+  const releaseSigning = [
+    "",
+    "        release {",
+    "            if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {",
+    "                storeFile file(MYAPP_UPLOAD_STORE_FILE)",
+    "                storePassword MYAPP_UPLOAD_STORE_PASSWORD",
+    "                keyAlias MYAPP_UPLOAD_KEY_ALIAS",
+    "                keyPassword MYAPP_UPLOAD_KEY_PASSWORD",
+    "            }",
+    "        }",
+    ""
+  ].join("\n");
   source =
     source.slice(0, signingConfigs.close) +
-    `
-        release {
-            if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {
-                storeFile file(MYAPP_UPLOAD_STORE_FILE)
-                storePassword MYAPP_UPLOAD_STORE_PASSWORD
-                keyAlias MYAPP_UPLOAD_KEY_ALIAS
-                keyPassword MYAPP_UPLOAD_KEY_PASSWORD
-            }
-        }
-    ` +
+    releaseSigning +
     source.slice(signingConfigs.close);
 }
 
-const buildTypes = findBlock(source, /buildTypes\\s*\\{/m);
+const buildTypes = findBlock(source, /buildTypes\s*\{/m);
 if (!buildTypes) throw new Error("Brak buildTypes w android/app/build.gradle.");
-const releaseMatch = /\\brelease\\s*\\{/m;
-const releaseBlock = findBlock(source.slice(buildTypes.open + 1, buildTypes.close), releaseMatch);
+const localBuildTypes = source.slice(buildTypes.open + 1, buildTypes.close);
+const releaseBlock = findBlock(localBuildTypes, /\brelease\s*\{/m);
 if (!releaseBlock) throw new Error("Brak buildTypes.release w android/app/build.gradle.");
 
 const absoluteRelease = {
@@ -95,10 +99,8 @@ const absoluteRelease = {
   close: buildTypes.open + 1 + releaseBlock.close
 };
 let releaseText = source.slice(absoluteRelease.open + 1, absoluteRelease.close);
-releaseText = releaseText.replace(/^\\s*signingConfig\\s+signingConfigs\\.\\w+\\s*\\r?\\n?/m, "");
-releaseText = `
-            signingConfig signingConfigs.release
-` + releaseText;
+releaseText = releaseText.replace(/^\s*signingConfig\s+signingConfigs\.\w+\s*\r?\n?/m, "");
+releaseText = "\n            signingConfig signingConfigs.release\n" + releaseText;
 
 source =
   source.slice(0, absoluteRelease.open + 1) +
