@@ -1,8 +1,9 @@
 import React,{useEffect,useMemo,useState} from "react";
 import {
- ActivityIndicator,Alert,Image,KeyboardAvoidingView,Platform,Pressable,SafeAreaView,
+ ActivityIndicator,Alert,Image,KeyboardAvoidingView,Linking,Platform,Pressable,SafeAreaView,
  ScrollView,StatusBar,StyleSheet,Text,TextInput,View,RefreshControl
 } from "react-native";
+import Constants from "expo-constants";
 import { authClient } from "./lib/auth-client";
 
 const API="https://cookforever-pl.vercel.app";
@@ -10,6 +11,7 @@ type Recipe={id:number;title:string;description:string;image?:string|null;catego
 type Category={id:number;name:string;recipe_count:number};
 type Step={step_number:number;description:string;image?:string|null};
 type Detail={id:number;title:string;description:string;image?:string|null;ingredients:string;prep_minutes:number|null;cook_minutes:number|null;servings:number|null;difficulty:string|null;steps:Step[];categories:{id:number;name:string}[]};
+type AppRelease={available:boolean;version:string|null;versionCode:number|null;publishedAt:string|null;downloadUrl:string|null};
 
 type Tab="recipes"|"categories"|"account"|"app";
 export default function App(){
@@ -18,6 +20,7 @@ export default function App(){
  const [recipes,setRecipes]=useState<Recipe[]>([]);
  const [categories,setCategories]=useState<Category[]>([]);
  const [assets,setAssets]=useState<{logo:string|null;appIcon:string|null}>({logo:null,appIcon:null});
+ const [appRelease,setAppRelease]=useState<AppRelease|null>(null);
  const [selected,setSelected]=useState<Detail|null>(null);
  const [category,setCategory]=useState<string|null>(null);
  const [search,setSearch]=useState("");
@@ -31,12 +34,13 @@ export default function App(){
 
  async function loadData(){
   try{
-   const [r,c,a]=await Promise.all([
+   const [r,c,a,release]=await Promise.all([
     fetch(API+"/api/recipes").then(x=>x.json()),
     fetch(API+"/api/categories").then(x=>x.json()),
-    fetch(API+"/api/site-assets").then(x=>x.json())
+    fetch(API+"/api/site-assets").then(x=>x.json()),
+    fetch(API+"/api/app-download?check=1").then(x=>x.json())
    ]);
-   setRecipes(r.recipes??[]);setCategories(c.categories??[]);setAssets({logo:a.logo??null,appIcon:a.appIcon??null});
+   setRecipes(r.recipes??[]);setCategories(c.categories??[]);setAssets({logo:a.logo??null,appIcon:a.appIcon??null});setAppRelease(release);
   }catch{Alert.alert("Brak połączenia","Nie udało się odświeżyć danych. Sprawdź internet i spróbuj ponownie.");}
   finally{setLoading(false);setRefreshing(false);}
  }
@@ -104,7 +108,7 @@ export default function App(){
      <Pressable disabled={busy} onPress={submitAuth} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{busy?"Proszę czekać…":authMode==="login"?"Zaloguj się":"Utwórz konto"}</Text></Pressable>
     </View>}
    </View>}
-   {tab==="app"&&<View style={styles.appPanel}><View style={styles.appIconLarge}>{assets.appIcon?<Image source={{uri:assets.appIcon}} style={styles.appIconImage}/>:<Text style={{fontSize:42}}>🥦</Text>}</View><Text style={styles.eyebrow}>NATYWNA APLIKACJA</Text><Text style={styles.appTitle}>CookForever 🥦</Text><Text style={styles.muted}>Osobna aplikacja Android. Korzysta z tej samej bazy przepisów, kategorii i kont. Nowa treść ze strony synchronizuje się w aplikacji przy odświeżeniu.</Text><View style={styles.appBadge}><Text style={styles.appBadgeText}>ANDROID • APK • REACT NATIVE</Text></View><Text style={styles.muted}>Aktualizacje interfejsu będą dostarczane przez kanał aktualizacji aplikacji po skonfigurowaniu pierwszego wydania.</Text></View>}
+   {tab==="app"&&<View style={styles.appPanel}><View style={styles.appIconLarge}>{assets.appIcon?<Image source={{uri:assets.appIcon}} style={styles.appIconImage}/>:<Text style={{fontSize:42}}>🥦</Text>}</View><Text style={styles.eyebrow}>NATYWNA APLIKACJA</Text><Text style={styles.appTitle}>CookForever 🥦</Text><Text style={styles.muted}>Oddzielna aplikacja Android z natywnymi ekranami. Korzysta z tego samego konta, bazy przepisów i kategorii co strona. Nowa treść synchronizuje się po odświeżeniu.</Text><View style={styles.appBadge}><Text style={styles.appBadgeText}>ANDROID • APK • REACT NATIVE</Text></View>{appRelease?.available&&appRelease.versionCode&&(appRelease.versionCode>(Constants.expoConfig?.android?.versionCode??1))?<><Text style={styles.appUpdateNotice}>Dostępna nowa wersja aplikacji ({appRelease.version}).</Text><Pressable style={styles.primaryButton} onPress={()=>Linking.openURL(API+"/api/app-download")}><Text style={styles.primaryButtonText}>Pobierz aktualizację</Text></Pressable></>:appRelease?.available?<Text style={styles.appUpdateNotice}>Masz aktualną wersję aplikacji.</Text>:<Text style={styles.muted}>Pierwszy podpisany instalator nie został jeszcze opublikowany.</Text>}</View>}
   </ScrollView>}
   <Nav/>
  </SafeAreaView>;
@@ -126,6 +130,6 @@ const styles=StyleSheet.create({
  detailImage:{width:"100%",height:230,resizeMode:"cover"},back:{padding:17},backText:{fontSize:12,color:"#557650",fontWeight:"700"},detailTitle:{fontSize:30,fontWeight:"800",letterSpacing:-.8,color:"#293B2D",paddingHorizontal:19,marginTop:8},detailDescription:{fontSize:12,lineHeight:19,color:"#7F8A7B",paddingHorizontal:19,marginTop:8},detailMeta:{flexDirection:"row",flexWrap:"wrap",gap:10,padding:18},sectionTitle:{fontSize:20,fontWeight:"800",color:"#354A36",marginHorizontal:19,marginTop:22,marginBottom:10},ingredient:{fontSize:12,color:"#61705F",paddingHorizontal:21,paddingVertical:7},
  step:{flexDirection:"row",gap:12,marginHorizontal:18,paddingVertical:17,borderTopWidth:1,borderTopColor:"#E9EDE6"},stepNo:{width:37,height:37,borderRadius:11,backgroundColor:"#EAF1E7",alignItems:"center",justifyContent:"center"},stepNoText:{fontSize:12,fontWeight:"800",color:"#587B54"},stepHeading:{fontSize:14,fontWeight:"700",color:"#41533F"},stepText:{fontSize:11,lineHeight:18,color:"#73806F",marginTop:7},stepImage:{height:180,width:"100%",borderRadius:12,marginTop:12},
  formCard:{margin:18,padding:16,backgroundColor:"#fff",borderRadius:15,borderWidth:1,borderColor:"#E7ECE4"},authSwitcher:{flexDirection:"row",gap:8,marginBottom:14},authSwitch:{flex:1,padding:10,borderRadius:9,backgroundColor:"#F3F6F0",alignItems:"center"},authSwitchActive:{backgroundColor:"#E5EFDF"},authSwitchText:{fontSize:11,fontWeight:"700",color:"#4F684A"},field:{height:45,borderWidth:1,borderColor:"#E2E9DE",borderRadius:10,paddingHorizontal:12,marginBottom:10,fontSize:12,color:"#304333"},primaryButton:{height:46,borderRadius:11,backgroundColor:"#466A4E",alignItems:"center",justifyContent:"center",paddingHorizontal:15,marginTop:5},primaryButtonText:{fontSize:12,fontWeight:"800",color:"#fff"},
- appPanel:{alignItems:"center",padding:28,margin:18,backgroundColor:"#fff",borderRadius:18,borderWidth:1,borderColor:"#E7ECE4"},appIconLarge:{width:96,height:96,borderRadius:25,backgroundColor:"#EAF1E7",alignItems:"center",justifyContent:"center",marginBottom:19},appIconImage:{width:96,height:96,borderRadius:25},appTitle:{fontSize:29,fontWeight:"800",color:"#293B2D",marginTop:9,marginBottom:12},appBadge:{marginTop:18,marginBottom:10,paddingVertical:9,paddingHorizontal:13,backgroundColor:"#EEF4E9",borderRadius:20},appBadgeText:{fontSize:9,fontWeight:"800",letterSpacing:1,color:"#53734E"},
+ appPanel:{alignItems:"center",padding:28,margin:18,backgroundColor:"#fff",borderRadius:18,borderWidth:1,borderColor:"#E7ECE4"},appIconLarge:{width:96,height:96,borderRadius:25,backgroundColor:"#EAF1E7",alignItems:"center",justifyContent:"center",marginBottom:19},appIconImage:{width:96,height:96,borderRadius:25},appTitle:{fontSize:29,fontWeight:"800",color:"#293B2D",marginTop:9,marginBottom:12},appBadge:{marginTop:18,marginBottom:10,paddingVertical:9,paddingHorizontal:13,backgroundColor:"#EEF4E9",borderRadius:20},appBadgeText:{fontSize:9,fontWeight:"800",letterSpacing:1,color:"#53734E"},appUpdateNotice:{fontSize:11,fontWeight:"700",color:"#527451",textAlign:"center",lineHeight:18,marginTop:16,marginBottom:8},
  nav:{height:72,flexDirection:"row",backgroundColor:"#fff",borderTopWidth:1,borderTopColor:"#E8EDE5",paddingHorizontal:5,paddingBottom:Platform.OS==="android"?3:7},navItem:{flex:1,alignItems:"center",justifyContent:"center",gap:3,borderRadius:10,margin:4},navItemActive:{backgroundColor:"#EEF4E9"},navIcon:{fontSize:19,color:"#8D9989"},navLabel:{fontSize:9,color:"#7F8B7B",fontWeight:"700"},navTextActive:{color:"#466A4E"}
 });
