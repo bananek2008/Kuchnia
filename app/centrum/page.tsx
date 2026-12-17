@@ -25,6 +25,10 @@ export default function NavigationCenter(){
  const {data:session,isPending}=authClient.useSession();
  const t=homeTranslations[language];
  useEffect(()=>{
+  const params=new URLSearchParams(window.location.search);
+  if(params.get("section")==="app")setTab("app");
+  const initialQuery=params.get("q");
+  if(initialQuery){setQuery(initialQuery);setTab("recipes");}
   const saved=window.localStorage.getItem("cookforever-language") as LanguageCode|null;
   if(saved&&languageOptions.some(item=>item.code===saved))setLanguage(saved);
   Promise.all([
