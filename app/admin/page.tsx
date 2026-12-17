@@ -26,7 +26,7 @@ export default async function AdminPage() {
   const categoryRows = await sql`SELECT id,name FROM categories ORDER BY name`;
   const recipeIds = recipeRows.map(row => Number(row.id));
   const stepRows = recipeIds.length
-    ? await sql`SELECT id,recipe_id,step_number,description,(image_data IS NOT NULL) AS has_image FROM recipe_steps WHERE recipe_id=ANY(${recipeIds}) ORDER BY recipe_id,step_number`
+    ? await sql`SELECT id,recipe_id,step_number,description,(image_data IS NOT NULL) AS has_image FROM recipe_steps WHERE recipe_id=ANY(${recipeIds}::bigint[]) ORDER BY recipe_id,step_number`
     : [];
   const recipes = recipeRows.map(row => ({
     id: Number(row.id),
