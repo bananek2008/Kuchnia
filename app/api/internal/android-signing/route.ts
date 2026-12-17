@@ -69,7 +69,7 @@ async function verifyGitHubActionsToken(token: string): Promise<boolean> {
   const jwk = jwks.keys?.find((key) => key.kid === header.kid && key.use === "sig");
   if (!jwk) return false;
 
-  const publicKey = createPublicKey({ key: jwk as unknown as JsonWebKey, format: "jwk" });
+  const publicKey = createPublicKey({ key: jwk as never, format: "jwk" });
   return verifySignature(
     "RSA-SHA256",
     Buffer.from(parts[0] + "." + parts[1]),
