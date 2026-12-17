@@ -47,7 +47,7 @@ jobs:
         run: npm install
       - name: Publish over-the-air update
         if: steps.credentials.outputs.available == 'true'
-        run: npx eas-cli@latest update --channel production --message "CookForever app update ${{ github.sha }}" --non-interactive
+        run: npx eas-cli@latest update --channel production --environment production --message "CookForever app update ${{ github.sha }}" --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
