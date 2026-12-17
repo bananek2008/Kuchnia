@@ -1,12 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChefHat, Clock3, Globe2, Heart, Search, SlidersHorizontal, Sparkles, UtensilsCrossed } from "lucide-react";
 
+type Recipe = { id: string | number; title: string; description: string; ingredients: string; steps: string; image?: string | null; category?: string | null };
+
 export default function Home() {
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [query, setQuery] = useState("");
   const [language, setLanguage] = useState<"pl" | "en">("pl");
   const [showFilters, setShowFilters] = useState(false);
+  useEffect(() => { fetch("/api/recipes").then(r => r.json()).then(data => setRecipes(data.recipes || [])).catch(() => setRecipes([])); }, []);
+  const visibleRecipes = recipes.filter(r => (r.title + " " + r.description + " " + r.ingredients + " " + (r.category || "")).toLowerCase().includes(query.trim().toLowerCase()));
   const t = language === "pl" ? {
     eyebrow:"TWOJA KULINARNA PRZESTRZEŃ", title:"Każdy smak ma\nswoją historię.", intro:"Odkrywaj, zapisuj i twórz przepisy. Jedno miejsce na wszystkie smaki, które warto zapamiętać.",
     search:"Wpisz nazwę dania, składnik lub kategorię…", explore:"Odkryj przepisy", empty:"To dopiero początek.", emptyText:"Baza CookForever czeka na pierwsze przepisy. Wkrótce znajdziesz tu smaki z całego świata — dodawane bezpośrednio przez administratora.",
@@ -32,7 +37,7 @@ export default function Home() {
     <section className="features" id="about"><div className="feature"><span className="feature-icon"><Search size={19}/></span><div><b>Znajdź swój smak</b><small>Wyszukiwanie i inteligentne filtry</small></div></div><div className="feature"><span className="feature-icon"><Heart size={19}/></span><div><b>{t.favorites}</b><small>Zapisuj przepisy na później</small></div></div><div className="feature"><span className="feature-icon"><Globe2 size={19}/></span><div><b>Smaki bez granic</b><small>Polski i angielski</small></div></div></section>
     <section className="recipes-section" id="recipes"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-dot"/>{t.explore.toUpperCase()}</div><h2>{t.all}</h2><p>Wybierz coś pysznego na dziś.</p></div><button className="filter-button" onClick={()=>setShowFilters(!showFilters)}><SlidersHorizontal size={17}/>{t.filters}</button></div>
     {showFilters&&<div className="filter-panel"><span>{t.time}: dowolny</span><span>{t.difficulty}: dowolny</span><span>{t.categories}: wszystkie</span></div>}
-    <div className="empty-state"><div className="empty-illustration"><div className="empty-ring"><UtensilsCrossed size={34}/></div><span className="spark spark-a">✳</span><span className="spark spark-b">✦</span></div><h3>{nothing ? "Nie znaleziono przepisów." : t.empty}</h3><p>{nothing ? "Nie ma jeszcze przepisów pasujących do wyszukiwania. Spróbuj innego hasła." : t.emptyText}</p></div>
+    {visibleRecipes.length > 0 ? <div className="recipe-grid">{visibleRecipes.map(recipe=><article className="recipe-card" key={recipe.id}>{recipe.image?<img src={recipe.image} alt={recipe.title}/>:<div className="recipe-placeholder"><ChefHat size={34}/></div>}<div className="recipe-card-body">{recipe.category&&<small>{recipe.category}</small>}<h3>{recipe.title}</h3><p>{recipe.description}</p><details><summary>Zobacz składniki i przygotowanie</summary><h4>Składniki</h4><p className="recipe-lines">{recipe.ingredients}</p><h4>Przygotowanie</h4><p className="recipe-lines">{recipe.steps}</p></details></div></article>)}</div> : <div className="empty-state"><div className="empty-illustration"><div className="empty-ring"><UtensilsCrossed size={34}/></div><span className="spark spark-a">✳</span><span className="spark spark-b">✦</span></div><h3>{nothing ? "Nie znaleziono przepisów." : t.empty}</h3><p>{nothing ? "Nie ma jeszcze przepisów pasujących do wyszukiwania. Spróbuj innego hasła." : t.emptyText}</p></div>}
     </section>
     <section className="bottom-banner"><div className="banner-icon"><ChefHat size={25}/></div><div><b>Gotowanie łączy ludzi.</b><p>Stwórz własną kolekcję smaków z CookForever.</p></div></section>
     <footer><a className="brand footer-brand" href="/"><span className="brand-mark"><UtensilsCrossed size={17}/></span><span>Cook<span className="brand-accent">Forever</span></span></a><span>{t.footer} © {new Date().getFullYear()} CookForever</span></footer>
