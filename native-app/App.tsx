@@ -14,7 +14,7 @@ import {
 import { WebView } from "react-native-webview";
 
 const WEBSITE_URL = "https://cookforever-pl.vercel.app";
-const WEBSITE_ORIGIN = new URL(WEBSITE_URL).origin;
+const WEBSITE_ORIGIN = WEBSITE_URL;
 
 function openExternal(url: string) {
   void Linking.openURL(url).catch(() => undefined);
