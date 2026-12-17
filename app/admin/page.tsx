@@ -48,6 +48,9 @@ export default async function AdminPage() {
     })) : String(row.steps ?? "").split(/\r?\n/).map((description: string) => description.trim()).filter(Boolean).map((description: string) => ({description,hasImage:false}))
   }));
   const categories = categoryRows.map(row => ({ id: Number(row.id), name: row.name as string }));
+  const brandingRows = await sql`SELECT key,value FROM site_settings WHERE key IN ('logo','app_icon')`;
+  const branding = Object.fromEntries(brandingRows.map(row=>[String(row.key),String(row.value)]));
 
-  return <AdminCenter categories={categories} recipes={recipes} email={session.user.email ?? ""} />;
+  return <AdminCenter categories={categories} recipes={recipes} email={session.user.email ?? ""}
+    logoData={branding.logo ?? null} appIconData={branding.app_icon ?? null} />;
 }
