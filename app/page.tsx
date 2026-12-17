@@ -28,6 +28,7 @@ export default function Home() {
     document.documentElement.lang=language;
     document.documentElement.dir=languageOptions.find(item=>item.code===language)?.direction??"ltr";
     window.localStorage.setItem("cookforever-language",language);
+    document.cookie = "cookforever-language=" + language + "; path=/; max-age=31536000; samesite=lax";
   },[language]);
 
   const visibleRecipes=recipes.filter(recipe=>(recipe.title+" "+recipe.description+" "+(recipe.category??"")).toLowerCase().includes(query.trim().toLowerCase()));
