@@ -1,18 +1,9 @@
-import { auth, signIn, signOut } from "@/auth";
-import { redirect } from "next/navigation";
-
-export default async function LoginPage() {
-  const session = await auth();
-  if (session?.user?.email?.toLowerCase() === "bartoszekyt79@gmail.com") redirect("/admin");
-  return <main className="admin-page"><section className="admin-card">
-    <a className="admin-back" href="/">← Wróć do CookForever</a>
-    <div className="admin-logo">🔐</div><div className="admin-kicker">STREFA ZARZĄDZANIA</div>
-    <h1>Logowanie administratora</h1>
-    <p className="admin-description">Dostęp do panelu jest ograniczony do przypisanego konta Google.</p>
-    <form action={async () => { "use server"; await signIn("google", { redirectTo: "/admin" }); }}>
-      <button className="login-google" type="submit">Kontynuuj z Google</button>
-    </form>
-    {session && <form action={async () => { "use server"; await signOut({ redirectTo: "/logowanie" }); }}><button className="logout-google" type="submit">Wyloguj inne konto</button></form>}
-    <p className="admin-footnote">Dozwolone konto: <b>bartoszekyt79@gmail.com</b></p>
-  </section></main>;
+"use client";
+import Link from "next/link";
+import {useState} from "react";
+import {authClient} from "@/lib/auth-client";
+export default function LoginPage(){
+ const[email,setEmail]=useState(""),[password,setPassword]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setError("");setBusy(true);const r=await authClient.signIn.email({email:email.trim(),password,callbackURL:"/"});setBusy(false);if(r.error){setError(r.error.message||"Nie udało się zalogować.");return;}window.location.href=email.trim().toLowerCase()==="bartoszekyt79@gmail.com"?"/admin":"/";}
+ return <main className="admin-page"><section className="admin-card"><Link className="admin-back" href="/">← Wróć do CookForever</Link><div className="admin-logo">↗</div><div className="admin-kicker">TWOJE KONTO</div><h1>Witaj ponownie</h1><p className="admin-description">Zaloguj się do swojego konta CookForever.</p><form className="admin-form" onSubmit={submit}><label>Adres e-mail<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Hasło<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>{error&&<p role="alert" className="admin-error">{error}</p>}<button className="login-google" disabled={busy}>{busy?"Logowanie…":"Zaloguj się"}</button></form><p className="admin-footnote">Nie masz jeszcze konta? <Link href="/rejestracja"><b>Utwórz konto</b></Link></p></section></main>;
 }
