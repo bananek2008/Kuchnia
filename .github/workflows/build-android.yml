@@ -12,7 +12,7 @@ on:
       - "native-app/eas.json"
       - "native-app/assets/**"
       - "native-app/scripts/prepare-assets.mjs"
-      - "public/cookforever-logo.svg"
+      - "public/cookforever-logo.webp"
 
 permissions:
   contents: write
