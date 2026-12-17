@@ -10,14 +10,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ asse
   try {
     await ensureSchema();
     const rows = await sql`SELECT value FROM site_settings WHERE key=${key} LIMIT 1`;
-    const value = rows.length ? String(rows[0].value) : "/cookforever-logo.svg";
+    const value = rows.length ? String(rows[0].value) : "/cookforever-logo.webp";
     if (value.startsWith("/")) {
       // Only allow static files from this project's public brand assets.
-      if (value !== "/cookforever-logo.svg") return new NextResponse(null,{status:404});
+      if (value !== "/cookforever-logo.webp") return new NextResponse(null,{status:404});
       return NextResponse.redirect(new URL(value, request.url), 307);
     }
     const match = value.match(/^data:([^;]+);base64,(.+)$/);
-    if (!match) return NextResponse.redirect(new URL("/cookforever-logo.svg", request.url), 307);
+    if (!match) return NextResponse.redirect(new URL("/cookforever-logo.webp", request.url), 307);
     return new NextResponse(Buffer.from(match[2],"base64"), {
       headers: { "Content-Type":match[1], "Cache-Control":"public, max-age=300, stale-while-revalidate=3600" }
     });
