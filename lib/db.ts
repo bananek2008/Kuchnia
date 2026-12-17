@@ -14,8 +14,10 @@ export function ensureSchema() {
       id BIGSERIAL PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
       ingredients TEXT NOT NULL DEFAULT '', steps TEXT NOT NULL DEFAULT '',
       category_id BIGINT REFERENCES categories(id) ON DELETE SET NULL,
-      published BOOLEAN NOT NULL DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      published BOOLEAN NOT NULL DEFAULT FALSE, image_data TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`;
-  })();
+    await sql`ALTER TABLE recipes ADD COLUMN IF NOT EXISTS image_data TEXT`;
+  })().catch((error) => { initialized = undefined; throw error; });
   return initialized;
 }
