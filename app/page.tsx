@@ -8,13 +8,11 @@ export default function Home() {
   const [language, setLanguage] = useState<"pl" | "en">("pl");
   const [showFilters, setShowFilters] = useState(false);
   const t = language === "pl" ? {
-    eyebrow:"TWOJA KULINARNA PRZESTRZEŃ", title:"Każdy smak ma
-swoją historię.", intro:"Odkrywaj, zapisuj i twórz przepisy. Jedno miejsce na wszystkie smaki, które warto zapamiętać.",
+    eyebrow:"TWOJA KULINARNA PRZESTRZEŃ", title:"Każdy smak ma\nswoją historię.", intro:"Odkrywaj, zapisuj i twórz przepisy. Jedno miejsce na wszystkie smaki, które warto zapamiętać.",
     search:"Wpisz nazwę dania, składnik lub kategorię…", explore:"Odkryj przepisy", empty:"To dopiero początek.", emptyText:"Baza CookForever czeka na pierwsze przepisy. Wkrótce znajdziesz tu smaki z całego świata — dodawane bezpośrednio przez administratora.",
     admin:"Panel administratora", categories:"Kategorie", favorites:"Ulubione", time:"Czas przygotowania", difficulty:"Poziom trudności", footer:"Stworzone z miłości do jedzenia.", all:"Wszystkie przepisy", filters:"Filtry"
   } : {
-    eyebrow:"YOUR CULINARY SPACE", title:"Every flavour has
-a story to tell.", intro:"Discover, save and create recipes. One home for all the flavours worth remembering.",
+    eyebrow:"YOUR CULINARY SPACE", title:"Every flavour has\na story to tell.", intro:"Discover, save and create recipes. One home for all the flavours worth remembering.",
     search:"Search for a dish, ingredient or category…", explore:"Explore recipes", empty:"This is just the beginning.", emptyText:"The CookForever library is waiting for its first recipes. Soon, you’ll discover flavours from around the world — added directly by the administrator.",
     admin:"Admin panel", categories:"Categories", favorites:"Favourites", time:"Preparation time", difficulty:"Difficulty", footer:"Made with a love for food.", all:"All recipes", filters:"Filters"
   };
