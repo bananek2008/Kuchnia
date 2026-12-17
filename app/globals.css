@@ -181,3 +181,35 @@
 @media(max-width:760px){.cf-admin-layout{grid-template-columns:1fr}.cf-sidebar{position:sticky;top:76px;z-index:15;height:auto;min-height:0;padding:10px 14px;border-right:0;border-bottom:1px solid #e7ebe3}.cf-sidebar-title,.cf-sidebar-bottom{display:none}.cf-sidebar nav{display:flex;gap:5px;overflow-x:auto}.cf-sidebar nav button{width:auto;min-width:max-content;height:40px;padding:0 11px}.cf-tab-arrow{display:none}.cf-admin-main{padding:25px 16px 50px}.cf-page-heading{align-items:flex-start;flex-direction:column}.cf-overview-grid{grid-template-columns:1fr}.cf-detail-hero{grid-template-columns:1fr}.cf-detail-main-image{max-height:330px}.cf-detail-columns{grid-template-columns:1fr;margin-top:30px}.cf-ingredients-card{position:static}.cf-step-fields{grid-template-columns:1fr}}
 @media(max-width:560px){.cf-admin-topbar{height:66px;padding:0 15px}.cf-admin-topbar .brand{font-size:19px}.cf-admin-topbar .brand-mark{width:33px;height:33px}.cf-admin-user{gap:7px}.cf-admin-user small{max-width:120px;overflow:hidden;text-overflow:ellipsis}.cf-user-avatar{width:31px;height:31px}.cf-logout-button{padding:8px;font-size:10px}.cf-sidebar{top:66px}.cf-stat-grid{gap:9px}.cf-stat-card{min-height:100px;padding:13px}.cf-stat-card b{font-size:25px}.cf-panel-card{padding:16px}.cf-recipe-tools{align-items:flex-start;flex-direction:column}.cf-search{width:100%}.cf-form-grid{grid-template-columns:1fr}.cf-span-2{grid-column:span 1}.cf-steps-head{align-items:flex-start;flex-direction:column}.cf-step-edit{grid-template-columns:30px minmax(0,1fr) 26px;padding:10px;gap:8px}.cf-step-number{width:30px;height:30px}.cf-step-remove{width:26px;height:26px}.cf-language-list{grid-template-columns:1fr}.cf-form-actions{flex-direction:column-reverse}.cf-form-actions button{width:100%}.cf-add-category{flex-direction:column}.cf-add-category input{min-height:41px}.topbar{height:auto;min-height:72px;gap:8px;padding:10px 14px;flex-wrap:wrap}.topbar>.brand{font-size:19px}.top-actions{gap:7px}.admin-link{font-size:11px!important;padding:9px 10px!important}.language-select{padding:7px 8px}.language-select select{max-width:98px;font-size:10px}.account-link{font-size:10px}.account-create{padding:9px}.hero{padding-top:48px}.cf-detail-top{height:66px;padding:0 16px}.cf-detail-brand{font-size:18px}.cf-back-link{font-size:10px}.cf-recipe-detail{padding:32px 16px 48px}.cf-detail-intro h1{font-size:37px}.cf-ingredients-card,.cf-instructions{padding:19px}.cf-detail-footer{padding:16px;gap:10px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Responsive containment: prevent the viewport from drifting horizontally on phones */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{min-width:320px}
+.cf-home{width:100%;max-width:100%;overflow-x:clip}
+.cf-home>*{min-width:0;max-width:100%}
+.cf-home .topbar{width:100%;min-width:0}
+.cf-home .top-actions{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
+.cf-home .account-link{max-width:min(38vw,220px);overflow:hidden;text-overflow:ellipsis}
+.cf-home .hero{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr)}
+.cf-home .hero-copy,.cf-home .hero-art{min-width:0}
+.cf-home .search-wrap{min-width:0;width:100%}
+.cf-home .search-wrap input{min-width:0;width:0}
+.cf-home .recipes-section{min-width:0}
+.cf-home .recipe-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.cf-home footer{min-width:0;max-width:100%;flex-wrap:wrap}
+@media(max-width:850px){.cf-home .hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+  .cf-home .topbar{flex-wrap:nowrap;gap:8px;padding:9px 12px}
+  .cf-home .topbar>.brand{flex:0 0 auto;font-size:18px;gap:7px;letter-spacing:-.7px}
+  .cf-home .topbar .brand-mark{width:31px;height:31px}
+  .cf-home .top-actions{flex:1 1 auto;gap:6px;flex-wrap:nowrap;justify-content:flex-end}
+  .cf-home .admin-link{font-size:0!important;padding:9px!important;flex:0 0 auto}
+  .cf-home .admin-link svg{width:17px;height:17px}
+  .cf-home .language-select{min-width:0;padding:7px}
+  .cf-home .language-select select{width:72px;max-width:72px;min-width:0}
+  .cf-home .hero{width:100%;padding-left:18px;padding-right:18px}
+  .cf-home .hero-art{width:100%;max-width:100%;overflow:hidden}
+  .cf-home .recipes-section{padding-left:18px;padding-right:18px}
+  .cf-home .recipe-grid{grid-template-columns:minmax(0,1fr)}
+}
