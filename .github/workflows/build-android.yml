@@ -38,7 +38,7 @@ jobs:
           npx eas-cli@latest build --platform android --profile production --non-interactive --wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}}
       - name: Download latest APK
         run: npx eas-cli@latest build:download --platform android --latest --path ./CookForever.apk
         env:
