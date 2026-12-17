@@ -402,3 +402,40 @@ img,video,canvas,svg{max-width:100%}
  .cf-branding-upload-grid{grid-template-columns:minmax(0,1fr)}
  .cf-branding-upload-grid .cf-primary-button{grid-column:1}
 }
+
+/* Home page: one public entry point to all user sections */
+.cf-home-minimal{min-height:100vh;display:flex;flex-direction:column;overflow-x:clip}
+.cf-home-minimal .cf-home-header{width:100%;height:78px;min-height:78px;padding:0 clamp(16px,5vw,76px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap}
+.cf-home-minimal .cf-center-button{display:inline-flex!important;flex:0 0 auto;align-items:center;justify-content:center;gap:9px;min-width:132px;min-height:44px;padding:0 17px;border-radius:12px;background:#466a4e;color:#fff!important;font-size:12px;font-weight:800;box-shadow:0 7px 18px #294b3424;white-space:nowrap;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+.cf-home-minimal .cf-center-button:hover{background:#34563d;transform:translateY(-1px);box-shadow:0 10px 22px #294b3430}
+.cf-home-minimal .cf-home-hero{flex:1;min-height:calc(100svh - 150px);width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:center;padding:clamp(34px,6vh,76px) clamp(18px,9vw,140px);gap:clamp(18px,4vw,60px)}
+.cf-home-minimal .hero-copy{max-width:620px;min-width:0}
+.cf-home-minimal .hero-copy h1{font-size:clamp(42px,5.6vw,72px);line-height:1.04}
+.cf-home-minimal .hero-copy>p{max-width:480px;margin-bottom:0}
+.cf-home-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.cf-home-points span{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e6eae1;border-radius:30px;background:#fff;color:#657361;font-size:10px;font-weight:700}
+.cf-home-points svg{color:#64845e}
+.cf-home-minimal .hero-art{min-width:0;width:100%;max-width:500px;justify-self:center}
+.cf-home-minimal .cf-home-footer{width:100%;padding:14px clamp(16px,5vw,76px);min-height:65px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #edf0ea;background:#fff;color:#8b9588;font-size:10px}
+@media(max-width:850px){
+ .cf-home-minimal .cf-home-hero{grid-template-columns:minmax(0,1fr);min-height:auto;padding:43px clamp(18px,6vw,44px) 25px;gap:10px}
+ .cf-home-minimal .hero-art{height:320px;max-width:440px}
+ .cf-home-minimal .hero-copy h1{font-size:clamp(43px,8vw,60px)}
+}
+@media(max-width:560px){
+ .cf-home-minimal .cf-home-header{height:68px;min-height:68px;padding:0 14px;gap:8px}
+ .cf-home-minimal .cf-site-brand{gap:7px}
+ .cf-home-minimal .cf-site-brand-frame{width:35px;height:35px;border-radius:11px}
+ .cf-home-minimal .cf-site-brand-name{font-size:18px;letter-spacing:-.7px}
+ .cf-home-minimal .cf-center-button{min-width:112px;min-height:40px;padding:0 11px;font-size:11px;gap:7px}
+ .cf-home-minimal .cf-center-button svg{width:15px;height:15px}
+ .cf-home-minimal .cf-home-hero{padding:42px 18px 20px;gap:3px}
+ .cf-home-minimal .hero-copy h1{font-size:clamp(40px,11vw,52px);letter-spacing:-1.6px}
+ .cf-home-minimal .hero-copy>p{font-size:13px;line-height:1.75}
+ .cf-home-points{gap:6px;margin-top:18px}
+ .cf-home-points span{font-size:9px;padding:7px 9px}
+ .cf-home-minimal .hero-art{height:270px;overflow:hidden}
+ .cf-home-minimal .plate{width:min(235px,70vw)}
+ .cf-home-minimal .art-glow{width:min(275px,85vw)}
+ .cf-home-minimal .cf-home-footer{padding:12px 14px;min-height:58px}
+}
