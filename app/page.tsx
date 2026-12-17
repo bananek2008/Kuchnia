@@ -36,11 +36,11 @@ export default function Home() {
   return <main className="cf-home">
     <header className="topbar">
       <Link className="brand" href="/" aria-label="CookForever home"><span className="brand-mark"><CookingPot size={21}/></span><span>Cook<span className="brand-accent">Forever</span></span></Link>
-      <nav className="desktop-nav"><a href="#recipes">{t.all}</a><a href="#about">{t.categories}</a></nav>
+      <nav className="desktop-nav"><a href="#recipes">{t.all}</a></nav>
       <div className="top-actions">
         {!sessionPending&&(session?.user?<>
           <span className="account-link">{session.user.name||session.user.email}</span>
-          {session.user.email?.toLowerCase()==="bartoszekyt79@gmail.com"&&session.user.role==="admin"&&<Link className="admin-link" href="/admin"><LayoutDashboard size={16}/>{t.admin}</Link>}
+          {session.user.email?.toLowerCase()==="bartoszekyt79@gmail.com"&&session.user.role==="admin"&&<Link className="admin-link" href="/admin"><LayoutDashboard size={16}/>Centrum administratora</Link>}
           <button className="logout-google" type="button" onClick={async()=>{await authClient.signOut();window.location.reload();}}>{t.logout}</button>
         </>:<>
           <Link className="account-link" href="/logowanie">{t.login}</Link>
@@ -60,8 +60,6 @@ export default function Home() {
       <div className="hero-art"><div className="art-glow"/><div className="plate"><div className="plate-inner"><span className="leaf leaf-one">✦</span><span className="leaf leaf-two">✦</span><div className="food-center"><ChefHat size={66} strokeWidth={1.1}/></div></div></div><div className="floating-card card-top"><span className="mini-icon"><CookingPot size={16}/></span><span>Made to be shared</span></div><div className="floating-card card-bottom"><span className="mini-icon green"><Clock3 size={16}/></span><span>Good food, good mood</span></div><div className="art-caption">A WORLD OF FLAVOUR</div></div>
     </section>
 
-    <section className="features" id="about"><div className="feature"><span className="feature-icon"><Search size={19}/></span><div><b>{t.about}</b><small>Wyszukiwanie przepisów i składników</small></div></div><div className="feature"><span className="feature-icon"><Clock3 size={19}/></span><div><b>{t.time}</b><small>Czas i sposób przygotowania</small></div></div><div className="feature"><span className="feature-icon"><Globe2 size={19}/></span><div><b>{t.selectLanguage}</b><small>10 wersji językowych</small></div></div></section>
-
     <section className="recipes-section" id="recipes">
       <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-dot"/>{t.explore.toUpperCase()}</div><h2>{t.all}</h2><p>Wybierz coś pysznego na dziś.</p></div><div className="cf-recipe-count">{recipes.length} {t.all.toLowerCase()}</div></div>
       {loading?<div className="cf-loading-grid"><div/><div/><div/></div>:visibleRecipes.length?<div className="recipe-grid">{visibleRecipes.map(recipe=><article className="recipe-card" key={recipe.id}>
@@ -74,7 +72,6 @@ export default function Home() {
         </Link>
       </article>)}</div>:<div className="empty-state"><div className="empty-illustration"><div className="empty-ring"><CookingPot size={34}/></div><span className="spark spark-a">✳</span><span className="spark spark-b">✦</span></div><h3>{query?t.noResults:t.empty}</h3><p>{query?"Spróbuj zmienić wyszukiwaną frazę.":t.emptyText}</p></div>}
     </section>
-    <section className="bottom-banner"><div className="banner-icon"><ChefHat size={25}/></div><div><b>Gotowanie łączy ludzi.</b><p>Stwórz własną kolekcję smaków z CookForever.</p></div></section>
     <footer><Link className="brand footer-brand" href="/"><span className="brand-mark"><CookingPot size={17}/></span><span>Cook<span className="brand-accent">Forever</span></span></Link><span>{t.footer} © {new Date().getFullYear()} CookForever</span></footer>
   </main>;
 }
