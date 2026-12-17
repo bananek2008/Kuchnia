@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { authClient } from "@/lib/auth-client";
 import { ArrowRight, ChefHat, Clock3, Globe2, Heart, Search, SlidersHorizontal, Sparkles, UtensilsCrossed } from "lucide-react";
 
 type Recipe = { id: string | number; title: string; description: string; ingredients: string; steps: string; image?: string | null; category?: string | null };
@@ -9,6 +10,7 @@ export default function Home() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [query, setQuery] = useState("");
   const [language, setLanguage] = useState<"pl" | "en">("pl");
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const [showFilters, setShowFilters] = useState(false);
   useEffect(() => { fetch("/api/recipes").then(r => r.json()).then(data => setRecipes(data.recipes || [])).catch(() => setRecipes([])); }, []);
   const visibleRecipes = recipes.filter(r => (r.title + " " + r.description + " " + r.ingredients + " " + (r.category || "")).toLowerCase().includes(query.trim().toLowerCase()));
@@ -26,7 +28,17 @@ export default function Home() {
     <header className="topbar">
       <a className="brand" href="/" aria-label="CookForever home"><span className="brand-mark"><UtensilsCrossed size={21}/></span><span>Cook<span className="brand-accent">Forever</span></span></a>
       <nav className="desktop-nav"><a href="#recipes">{t.all}</a><a href="#about">{t.categories}</a></nav>
-      <div className="top-actions"><a className="account-link" href="/logowanie">Zaloguj się</a><a className="account-link account-create" href="/rejestracja">Utwórz konto</a><button className="lang" onClick={()=>setLanguage(language==="pl"?"en":"pl")} aria-label="Change language"><Globe2 size={16}/>{language.toUpperCase()}</button></div>
+      <div className="top-actions">
+        {!sessionPending && (session?.user ? <>
+          <span className="account-link">{session.user.name || session.user.email}</span>
+          {session.user.email?.toLowerCase() === "bartoszekyt79@gmail.com" && session.user.role === "admin" ? <a className="admin-link" href="/admin">{t.admin}</a> : null}
+          <button className="logout-google" type="button" onClick={async()=>{await authClient.signOut();window.location.reload();}}>Wyloguj</button>
+        </> : <>
+          <a className="account-link" href="/logowanie">Zaloguj się</a>
+          <a className="account-link account-create" href="/rejestracja">Utwórz konto</a>
+        </>)}
+        <button className="lang" onClick={()=>setLanguage(language==="pl"?"en":"pl")} aria-label="Change language"><Globe2 size={16}/>{language.toUpperCase()}</button>
+      </div>
     </header>
     <section className="hero">
       <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/>{t.eyebrow}</div><h1>{t.title.split("\n").map((line,i)=><span key={i}>{line}{i===0&&<br/>}</span>)}</h1><p>{t.intro}</p>
