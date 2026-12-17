@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import SiteBrand from "@/components/SiteBrand";
 import { Download, Smartphone } from "lucide-react";
 
 type ReleaseState = {
@@ -68,10 +67,6 @@ export default function InstallLanding() {
         )}
       </section>
 
-      <footer className="cf-install-footer">
-        <SiteBrand href="/" size="small" showText={false} />
-        <span>CookForever 🥦</span>
-      </footer>
     </main>
   );
 }
