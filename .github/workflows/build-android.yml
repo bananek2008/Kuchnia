@@ -27,8 +27,8 @@ jobs:
           cache-dependency-path: native-app/package.json
       - name: Check Expo credentials
         run: |
-          test -n "${{ secrets.EXPO_TOKEN }}" || (echo "Missing repository secret EXPO_TOKEN" && exit 1)
-          test -n "${{ secrets.EAS_PROJECT_ID }}" || (echo "Missing repository secret EAS_PROJECT_ID" && exit 1)
+          test -n "${ secrets.EXPO_TOKEN }" || (echo "Missing repository secret EXPO_TOKEN" && exit 1)
+          test -n "${ secrets.EAS_PROJECT_ID }" || (echo "Missing repository secret EAS_PROJECT_ID" && exit 1)
       - name: Install dependencies
         run: npm install
       - name: Prepare uploaded CookForever icon
@@ -36,27 +36,27 @@ jobs:
       - name: Build signed Android APK with EAS
         run: npx eas-cli@latest build --platform android --profile production --non-interactive --wait --json > build-result.json
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+          EXPO_TOKEN: ${ secrets.EXPO_TOKEN }
+          EAS_PROJECT_ID: ${ secrets.EAS_PROJECT_ID }
       - name: Download APK
         run: |
           BUILD_ID=$(node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('build-result.json','utf8'));const b=Array.isArray(d)?d[0]:(d.build||d);if(!b.id)process.exit(1);process.stdout.write(b.id)")
           npx eas-cli@latest build:download --build-id "$BUILD_ID" --path ./CookForever.apk --non-interactive
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+          EXPO_TOKEN: ${ secrets.EXPO_TOKEN }
+          EAS_PROJECT_ID: ${ secrets.EAS_PROJECT_ID }
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: cookforever-mobile-v${{ github.run_number }}
-          name: CookForever 🥦 Android v${{ github.run_number }}
+          tag_name: cookforever-mobile-v${ github.run_number }
+          name: CookForever 🥦 Android v${ github.run_number }
           files: native-app/CookForever.apk
           generate_release_notes: true
           make_latest: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${ secrets.GITHUB_TOKEN }
       - name: Publish over-the-air app update
-        run: npx eas-cli@latest update --channel production --message "CookForever mobile update ${{ github.sha }}" --non-interactive
+        run: npx eas-cli@latest update --channel production --message "CookForever mobile update ${ github.sha }" --non-interactive
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+          EXPO_TOKEN: ${ secrets.EXPO_TOKEN }
+          EAS_PROJECT_ID: ${ secrets.EAS_PROJECT_ID }
