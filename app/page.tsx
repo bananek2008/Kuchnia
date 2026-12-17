@@ -21,7 +21,7 @@ export default function Home() {
     <header className="topbar">
       <a className="brand" href="/" aria-label="CookForever home"><span className="brand-mark"><UtensilsCrossed size={21}/></span><span>Cook<span className="brand-accent">Forever</span></span></a>
       <nav className="desktop-nav"><a href="#recipes">{t.all}</a><a href="#about">{t.categories}</a></nav>
-      <div className="top-actions"><button className="lang" onClick={()=>setLanguage(language==="pl"?"en":"pl")} aria-label="Change language"><Globe2 size={16}/>{language.toUpperCase()}</button></div>
+      <div className="top-actions"><a className="account-link" href="/logowanie">Zaloguj się</a><a className="account-link account-create" href="/rejestracja">Utwórz konto</a><button className="lang" onClick={()=>setLanguage(language==="pl"?"en":"pl")} aria-label="Change language"><Globe2 size={16}/>{language.toUpperCase()}</button></div>
     </header>
     <section className="hero">
       <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/>{t.eyebrow}</div><h1>{t.title.split("\n").map((line,i)=><span key={i}>{line}{i===0&&<br/>}</span>)}</h1><p>{t.intro}</p>
