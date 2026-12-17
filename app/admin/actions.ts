@@ -29,6 +29,12 @@ function selectedCategoryIds(data: FormData) {
   return [...new Set(data.getAll("category_ids").map(Number).filter(id => Number.isSafeInteger(id) && id > 0))];
 }
 
+function validateUploadBudget(data: FormData) {
+  const files = [...data.getAll("image"), ...data.getAll("step_image")].filter((value): value is File => value instanceof File && value.size > 0);
+  const total = files.reduce((sum, file) => sum + file.size, 0);
+  if (total > 3 * 1024 * 1024) throw new Error("Łączny rozmiar zdjęć w jednym zapisie nie może przekraczać 3 MB. Zmniejsz zdjęcia lub dodaj je w kilku zapisach.");
+}
+
 async function replaceRecipeSteps(recipeId: number, data: FormData, oldImages: Map<number, string | null> = new Map()) {
   const descriptions = data.getAll("step_description").map(value => String(value).trim());
   const stepIds = data.getAll("step_id").map(value => Number(value));
@@ -65,6 +71,7 @@ export async function addCategory(data: FormData) {
 
 export async function renameCategory(data: FormData) {
   await requireAdmin(); await ensureSchema();
+  validateUploadBudget(data);
   const id = Number(data.get("id"));
   const name = String(data.get("name") ?? "").trim();
   if (!Number.isSafeInteger(id) || id < 1 || !name || name.length > 80) return;
@@ -81,6 +88,7 @@ export async function deleteCategory(data: FormData) {
 
 export async function addRecipe(data: FormData) {
   await requireAdmin(); await ensureSchema();
+  validateUploadBudget(data);
   const title = String(data.get("title") ?? "").trim();
   const description = String(data.get("description") ?? "").trim();
   const ingredients = String(data.get("ingredients") ?? "").trim();
