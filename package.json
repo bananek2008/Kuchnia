@@ -9,15 +9,16 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "better-auth": "^1.7.0",
+    "pg": "^8.16.3",
     "lucide-react": "^0.468.0",
     "next": "^15.5.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "next-auth": "^5.0.0-beta.30",
-    "postgres": "^3.4.7"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
+    "@types/pg": "^8.15.5",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "eslint": "^9.30.0",
