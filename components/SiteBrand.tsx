@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 type Props = { href?: string; size?: "small" | "large"; showText?: boolean };
 
 export default function SiteBrand({href="/",size="large",showText=true}:Props) {
-  const [logo,setLogo]=useState<string>("/cookforever-logo.svg");
+  const [logo,setLogo]=useState<string>("/cookforever-logo.webp");
   useEffect(()=>{
     let active=true;
     fetch("/api/site-assets",{cache:"no-store"})
