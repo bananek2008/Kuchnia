@@ -19,6 +19,8 @@ export default function NavigationCenter(){
  const [categoryFilter,setCategoryFilter]=useState<number|null>(null);
  const [language,setLanguage]=useState<LanguageCode>("pl");
  const [loading,setLoading]=useState(true);
+ const [appAvailable,setAppAvailable]=useState(false);
+ const [appVersion,setAppVersion]=useState<string|null>(null);
  const {data:session,isPending}=authClient.useSession();
  const t=homeTranslations[language];
  useEffect(()=>{
@@ -26,7 +28,8 @@ export default function NavigationCenter(){
   if(saved&&languageOptions.some(item=>item.code===saved))setLanguage(saved);
   Promise.all([
    fetch("/api/recipes").then(r=>r.json()).then(d=>setRecipes(d.recipes??[])).catch(()=>setRecipes([])),
-   fetch("/api/categories").then(r=>r.json()).then(d=>setCategories(d.categories??[])).catch(()=>setCategories([]))
+   fetch("/api/categories").then(r=>r.json()).then(d=>setCategories(d.categories??[])).catch(()=>setCategories([])),
+   fetch("/api/app-download?check=1").then(r=>r.json()).then(d=>{setAppAvailable(Boolean(d.available));setAppVersion(d.version??null);}).catch(()=>setAppAvailable(false))
   ]).finally(()=>setLoading(false));
  },[]);
  useEffect(()=>{
@@ -56,7 +59,7 @@ export default function NavigationCenter(){
     {tab==="categories"&&<div className="cf-center-section"><div className="cf-center-section-head"><div><h2>Kategorie przepisów</h2><p>Wybierz temat, który Cię interesuje.</p></div>{categoryFilter&&<button className="cf-center-back" onClick={()=>{setCategoryFilter(null);setTab("recipes");}}>Wyczyść filtr</button>}</div>
       {categories.length?<div className="cf-public-category-grid">{categories.map(c=><button key={c.id} onClick={()=>{setCategoryFilter(c.id);setTab("recipes");}}><span><UtensilsCrossed size={20}/></span><b>{c.name}</b><small>{c.recipe_count} przepisów</small><ArrowRight size={16}/></button>)}</div>:<div className="cf-center-empty"><Boxes size={30}/><b>Nie ma jeszcze kategorii</b><p>Kategorie zostaną dodane przez administratora.</p></div>}
     </div>}
-    {tab==="app"&&<div className="cf-app-panel"><div className="cf-app-visual"><span className="cf-app-logo"><img src="/cookforever.svg" alt="CookForever"/></span><span className="cf-app-leaf">🥦</span></div><div className="cf-eyebrow">COOKFOREVER MOBILE</div><h2>CookForever 🥦</h2><p>Oddzielna aplikacja na Androida, z natywnymi ekranami, własną ikoną i logowaniem do tego samego konta. Przepisy i zmiany w bazie będą synchronizowane ze stroną.</p><div className="cf-app-feature-pills"><span>Android APK</span><span>Logowanie e-mail</span><span>Ta sama baza przepisów</span><span>Automatyczna synchronizacja treści</span></div><div className="cf-app-download-area"><b>Instalator Android</b><p>Projekt natywnej aplikacji i automatyczny proces publikacji APK są przygotowane. Pierwszy instalator pojawi się tutaj po zakończeniu podpisanego builda Android.</p><Link className="cf-secondary-button" href="https://github.com/bananek2008/Kuchnia/releases" target="_blank">Śledź wydania aplikacji <ArrowRight size={15}/></Link></div></div>}
+    {tab==="app"&&<div className="cf-app-panel"><div className="cf-app-visual"><span className="cf-app-logo"><img src="/cookforever.svg" alt="CookForever"/></span><span className="cf-app-leaf">🥦</span></div><div className="cf-eyebrow">COOKFOREVER MOBILE</div><h2>CookForever 🥦</h2><p>Oddzielna aplikacja na Androida, z natywnymi ekranami, własną ikoną i logowaniem do tego samego konta. Przepisy i zmiany w bazie będą synchronizowane ze stroną.</p><div className="cf-app-feature-pills"><span>Android APK</span><span>Logowanie e-mail</span><span>Ta sama baza przepisów</span><span>Automatyczna synchronizacja treści</span></div><div className="cf-app-download-area"><b>Instalator Android</b>{appAvailable?<><p>Podpisany instalator {appVersion?("("+appVersion+") "):""}jest gotowy. Pobierz plik APK i zainstaluj CookForever na swoim telefonie.</p><Link className="cf-primary-button" href="/api/app-download"><Download size={17}/> Pobierz CookForever APK</Link></>:<><p>Projekt natywnej aplikacji jest przygotowany. Pierwszy podpisany instalator pojawi się tutaj po ukończeniu konfiguracji i pierwszego builda Android.</p><span className="cf-app-build-status">Pierwszy instalator jeszcze nieopublikowany</span></>}<Link className="cf-secondary-button" href="https://github.com/bananek2008/Kuchnia/releases" target="_blank">Historia wydań aplikacji <ArrowRight size={15}/></Link></div></div>}
     {tab==="account"&&<div className="cf-account-panel"><div className="cf-account-icon"><UserRound size={25}/></div><div className="cf-eyebrow">TWOJE COOKFOREVER</div><h2>{session?.user?"Witaj ponownie":"Zaloguj się lub utwórz konto"}</h2><p>{session?.user?("Konto: "+(session.user.email??"")):"Załóż bezpłatne konto, aby korzystać z funkcji przypisanych użytkownikom."}</p><div className="cf-account-actions">{session?.user?<button className="cf-primary-button" onClick={async()=>{await authClient.signOut();window.location.reload();}}>Wyloguj się</button>:<><Link className="cf-primary-button" href="/logowanie"><LogIn size={16}/> Zaloguj się</Link><Link className="cf-secondary-button" href="/rejestracja">Utwórz konto <ArrowRight size={15}/></Link></>}{session?.user?.email?.toLowerCase()==="bartoszekyt79@gmail.com"&&session.user.role==="admin"&&<Link className="cf-secondary-button" href="/admin"><LayoutDashboard size={16}/> Panel administratora</Link>}</div></div>}
    </section>
   </div>
