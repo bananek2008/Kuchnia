@@ -5,7 +5,11 @@ export const metadata: Metadata = {
   title: "CookForever — odkrywaj smak świata",
   description: "Twoje miejsce na przepisy, kulinarne inspiracje i smaki z całego świata.",
   applicationName: "CookForever 🥦",\n  appleWebApp: { capable: true, title: "CookForever 🥦", statusBarStyle: "default" },
-  icons: { icon: "/api/site-assets/logo", apple: "/api/site-assets/app-icon" },
+  icons: {
+    icon: [{ url: "/cookforever-logo.webp", type: "image/webp" }],
+    apple: "/cookforever-logo.webp",
+    shortcut: "/cookforever-logo.webp",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
