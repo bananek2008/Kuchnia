@@ -344,7 +344,7 @@ export default function App() {
     return <View style={styles.flex}>
       <View style={styles.adminHeader}><View><Text style={styles.eyebrow}>COOKFOREVER / ADMIN</Text><Text style={styles.adminTitle}>Panel zarządzania</Text><Text style={styles.muted}>{session?.user?.email}</Text></View><Pressable onPress={()=>setScreen('account')}><Text style={styles.seeAll}>Zamknij ✕</Text></Pressable></View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.adminTabs}>
-        {([['overview','Pulpit'],['recipes','Przepisy'],['categories','Kategorie'],['settings','Ustawienia']] as const).map(([key,label])=><Pressable key={key} onPress={()=>{setAdminTab(key);if(key!=='recipes'){setEditingRecipeId(null);setRecipeForm(blankForm);}}} style={[styles.adminTab,adminTab===key&&styles.adminTabActive]}><Text style={[styles.adminTabText,adminTab===key&&styles.adminTabTextActive]}>{label}</Text></Pressable>)}
+        {([['overview','Pulpit'],['recipes','Przepisy'],['categories','Kategorie'],['settings','Ustawienia']] as const).map(([key,label])=><Pressable key={key} onPress={()=>{setAdminTab(key);if(key!=='recipes'){setEditingRecipeId(null);setRecipeForm(blankForm);setShowRecipeForm(false);}}} style={[styles.adminTab,adminTab===key&&styles.adminTabActive]}><Text style={[styles.adminTabText,adminTab===key&&styles.adminTabTextActive]}>{label}</Text></Pressable>)}
       </ScrollView>
       <ScrollView style={styles.flex} contentContainerStyle={styles.adminBody}>
         {adminTab==='overview'?<>
