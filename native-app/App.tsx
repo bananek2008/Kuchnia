@@ -10,7 +10,7 @@ import { authClient } from './lib/auth-client';
 const API = 'https://cookforever-pl.vercel.app';
 type Screen = 'home' | 'categories' | 'account' | 'detail' | 'login' | 'register' | 'admin';
 type Recipe = {
-  id:number; title:string; description:string; ingredients:string; steps?:string;
+  id:number; title:string; description:string; ingredients:string; steps?:string|{step_number:number;description:string;image?:string|null;image_data?:string|null}[];
   image?:string|null; image_data?:string|null; has_image?:boolean; category?:string|null; category_names?:string[];
   prep_minutes:number|null; cook_minutes:number|null; servings:number|null; difficulty:string|null;
   published?:boolean; categories?:{id:number;name:string}[];
@@ -37,6 +37,7 @@ async function api(path:string, body?:unknown) {
       ...(body === undefined ? {} : {'Content-Type':'application/json'}),
       ...(cookie ? {Cookie:cookie} : {})
     },
+    credentials:'omit',
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   const result = await response.json().catch(()=>({error:'Nie udało się odczytać odpowiedzi serwera.'}));
@@ -322,7 +323,7 @@ export default function App() {
   const renderDetail = () => {
     if(!selectedRecipe) return <View style={styles.emptyCard}><Text>Nie znaleziono przepisu.</Text></View>;
     const ingredients=String(selectedRecipe.ingredients||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-    const steps=selectedRecipe.steps_data?.length?selectedRecipe.steps_data:String(selectedRecipe.steps||'').split(/\r?\n/).filter(Boolean).map((description,index)=>({step_number:index+1,description,image_data:null}));
+    const steps=selectedRecipe.steps_data?.length?selectedRecipe.steps_data:Array.isArray(selectedRecipe.steps)?selectedRecipe.steps:String(selectedRecipe.steps||'').split(/\r?\n/).filter(Boolean).map((description,index)=>({step_number:index+1,description,image_data:null}));
     return <ScrollView style={styles.flex} contentContainerStyle={styles.detailContent}>
       {imageOf(selectedRecipe)?<Image source={{uri:imageOf(selectedRecipe)!}} style={styles.detailImage}/>:<View style={[styles.detailImage,styles.recipePlaceholder]}><Text style={styles.detailEmoji}>🍲</Text></View>}
       <View style={styles.detailHeader}><Text style={styles.eyebrow}>COOKFOREVER / PRZEPIS</Text><Text style={styles.detailTitle}>{selectedRecipe.title}</Text>{selectedRecipe.description?<Text style={styles.pageCopy}>{selectedRecipe.description}</Text>:null}
@@ -332,7 +333,7 @@ export default function App() {
         {ingredients.map((name,index)=><Pressable key={index} onPress={()=>setCheckedIngredients(current=>current.includes(index)?current.filter(x=>x!==index):[...current,index])} style={styles.ingredientRow}><View style={[styles.ingredientCheck,checkedIngredients.includes(index)&&styles.ingredientChecked]}>{checkedIngredients.includes(index)?<Text style={styles.checkMark}>✓</Text>:null}</View><Text style={[styles.ingredientText,checkedIngredients.includes(index)&&styles.ingredientDone]}>{name}</Text></Pressable>)}
       </View>
       <View style={styles.detailSection}><Text style={styles.detailSectionTitle}>Przygotowanie krok po kroku</Text>
-        {steps.map((step,index)=><View key={index} style={styles.stepRow}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>{String(index+1).padStart(2,'0')}</Text></View><View style={styles.stepBody}><Text style={styles.stepTitle}>Etap {index+1}</Text><Text style={styles.stepDescription}>{step.description}</Text>{step.image_data?<Image source={{uri:step.image_data}} style={styles.stepImage}/>:null}</View></View>)}
+        {steps.map((step,index)=><View key={index} style={styles.stepRow}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>{String(index+1).padStart(2,'0')}</Text></View><View style={styles.stepBody}><Text style={styles.stepTitle}>Etap {index+1}</Text><Text style={styles.stepDescription}>{step.description}</Text>{(step.image_data||step.image)?<Image source={{uri:(step.image_data||step.image)!}} style={styles.stepImage}/>:null}</View></View>)}
       </View>
     </ScrollView>;
   };
