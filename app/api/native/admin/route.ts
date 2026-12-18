@@ -36,20 +36,20 @@ export async function GET(request: Request) {
   try {
     await ensureSchema();
     const [recipeRows,categoryRows,brandingRows]=await Promise.all([
-      sql\`SELECT r.id,r.title,r.description,r.ingredients,r.steps,r.published,(r.image_data IS NOT NULL) AS has_image,
+      sql`SELECT r.id,r.title,r.description,r.ingredients,r.steps,r.published,(r.image_data IS NOT NULL) AS has_image,
         r.prep_minutes,r.cook_minutes,r.servings,r.difficulty,
         COALESCE(array_agg(DISTINCT rc.category_id) FILTER (WHERE rc.category_id IS NOT NULL),ARRAY[]::bigint[]) AS category_ids,
         COALESCE(array_agg(DISTINCT c.name) FILTER (WHERE c.name IS NOT NULL),ARRAY[]::text[]) AS category_names
         FROM recipes r LEFT JOIN recipe_categories rc ON rc.recipe_id=r.id
-        LEFT JOIN categories c ON c.id=rc.category_id GROUP BY r.id ORDER BY r.created_at DESC\`,
-      sql\`SELECT c.id,c.name,COUNT(DISTINCT r.id)::int AS recipe_count
+        LEFT JOIN categories c ON c.id=rc.category_id GROUP BY r.id ORDER BY r.created_at DESC`,
+      sql`SELECT c.id,c.name,COUNT(DISTINCT r.id)::int AS recipe_count
         FROM categories c LEFT JOIN recipe_categories rc ON rc.category_id=c.id
-        LEFT JOIN recipes r ON r.id=rc.recipe_id GROUP BY c.id ORDER BY c.name\`,
-      sql\`SELECT value FROM site_settings WHERE key='app_icon' LIMIT 1\`
+        LEFT JOIN recipes r ON r.id=rc.recipe_id GROUP BY c.id ORDER BY c.name`,
+      sql`SELECT value FROM site_settings WHERE key='app_icon' LIMIT 1`
     ]);
     const ids=recipeRows.map(row=>Number(row.id));
-    const stepRows=ids.length?await sql\`SELECT id,recipe_id,step_number,description,image_data FROM recipe_steps
-      WHERE recipe_id=ANY(\${ids}::bigint[]) ORDER BY recipe_id,step_number\`:[];
+    const stepRows=ids.length?await sql`SELECT id,recipe_id,step_number,description,image_data FROM recipe_steps
+      WHERE recipe_id=ANY(${ids}::bigint[]) ORDER BY recipe_id,step_number`:[];
     const recipes=recipeRows.map(row=>{
       const currentSteps=stepRows.filter(step=>Number(step.recipe_id)===Number(row.id));
       const legacySteps=String(row.steps??'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
@@ -93,38 +93,38 @@ export async function POST(request: Request) {
     if(action==='category.create') {
       const name=text(body.name,80);
       if(!name) return NextResponse.json({error:'Podaj nazwę kategorii.'},{status:400});
-      await sql\`INSERT INTO categories(name) VALUES(\${name}) ON CONFLICT(name) DO NOTHING\`;
+      await sql`INSERT INTO categories(name) VALUES(${name}) ON CONFLICT(name) DO NOTHING`;
       return NextResponse.json({success:true});
     }
     if(action==='category.rename') {
       const id=Number(body.id),name=text(body.name,80);
       if(!Number.isSafeInteger(id)||id<1||!name) return NextResponse.json({error:'Nieprawidłowa kategoria.'},{status:400});
-      await sql\`UPDATE categories SET name=\${name} WHERE id=\${id}\`;
+      await sql`UPDATE categories SET name=${name} WHERE id=${id}`;
       return NextResponse.json({success:true});
     }
     if(action==='category.delete') {
       const id=Number(body.id);
       if(!Number.isSafeInteger(id)||id<1) return NextResponse.json({error:'Nieprawidłowa kategoria.'},{status:400});
-      await sql\`DELETE FROM categories WHERE id=\${id}\`;
+      await sql`DELETE FROM categories WHERE id=${id}`;
       return NextResponse.json({success:true});
     }
     if(action==='recipe.delete') {
       const id=Number(body.id);
       if(!Number.isSafeInteger(id)||id<1) return NextResponse.json({error:'Nieprawidłowy przepis.'},{status:400});
-      await sql\`DELETE FROM recipes WHERE id=\${id}\`;
+      await sql`DELETE FROM recipes WHERE id=${id}`;
       return NextResponse.json({success:true});
     }
     if(action==='recipe.publish') {
       const id=Number(body.id);
       if(!Number.isSafeInteger(id)||id<1) return NextResponse.json({error:'Nieprawidłowy przepis.'},{status:400});
-      await sql\`UPDATE recipes SET published=\${body.published===true} WHERE id=\${id}\`;
+      await sql`UPDATE recipes SET published=${body.published===true} WHERE id=${id}`;
       return NextResponse.json({success:true});
     }
     if(action==='branding.icon') {
       const image=safeImage(body.image);
       if(!image) return NextResponse.json({error:'Wybierz obraz ikony.'},{status:400});
-      await sql\`INSERT INTO site_settings(key,value,updated_at) VALUES('app_icon',\${image},NOW())
-        ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()\`;
+      await sql`INSERT INTO site_settings(key,value,updated_at) VALUES('app_icon',${image},NOW())
+        ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW()`;
       return NextResponse.json({success:true});
     }
     if(action==='recipe.create'||action==='recipe.update') {
@@ -138,25 +138,25 @@ export async function POST(request: Request) {
       const difficulty=['easy','medium','hard'].includes(difficultyValue)?difficultyValue:null;
       let recipeId:number;
       if(action==='recipe.create') {
-        const rows=await sql\`INSERT INTO recipes(title,description,ingredients,steps,category_id,published,image_data,prep_minutes,cook_minutes,servings,difficulty)
-          VALUES(\${title},\${description},\${ingredients},\${steps.join('\n')},\${categories[0]??null},FALSE,\${image},\${prep},\${cook},\${servings},\${difficulty}) RETURNING id\`;
+        const rows=await sql`INSERT INTO recipes(title,description,ingredients,steps,category_id,published,image_data,prep_minutes,cook_minutes,servings,difficulty)
+          VALUES(${title},${description},${ingredients},${steps.join('\n')},${categories[0]??null},FALSE,${image},${prep},${cook},${servings},${difficulty}) RETURNING id`;
         recipeId=Number(rows[0].id);
       } else {
         recipeId=Number(body.id);
         if(!Number.isSafeInteger(recipeId)||recipeId<1) return NextResponse.json({error:'Nieprawidłowy przepis.'},{status:400});
-        const found=await sql\`SELECT id FROM recipes WHERE id=\${recipeId} LIMIT 1\`;
+        const found=await sql`SELECT id FROM recipes WHERE id=${recipeId} LIMIT 1`;
         if(!found.length) return NextResponse.json({error:'Nie znaleziono przepisu.'},{status:404});
-        await sql\`UPDATE recipes SET title=\${title},description=\${description},ingredients=\${ingredients},steps=\${steps.join('\n')},
-          category_id=\${categories[0]??null},image_data=COALESCE(\${image},image_data),prep_minutes=\${prep},cook_minutes=\${cook},servings=\${servings},difficulty=\${difficulty}
-          WHERE id=\${recipeId}\`;
-        await sql\`DELETE FROM recipe_categories WHERE recipe_id=\${recipeId}\`;
+        await sql`UPDATE recipes SET title=${title},description=${description},ingredients=${ingredients},steps=${steps.join('\n')},
+          category_id=${categories[0]??null},image_data=COALESCE(${image},image_data),prep_minutes=${prep},cook_minutes=${cook},servings=${servings},difficulty=${difficulty}
+          WHERE id=${recipeId}`;
+        await sql`DELETE FROM recipe_categories WHERE recipe_id=${recipeId}`;
       }
       for(const categoryId of categories) {
-        await sql\`INSERT INTO recipe_categories(recipe_id,category_id) VALUES(\${recipeId},\${categoryId}) ON CONFLICT DO NOTHING\`;
+        await sql`INSERT INTO recipe_categories(recipe_id,category_id) VALUES(${recipeId},${categoryId}) ON CONFLICT DO NOTHING`;
       }
-      await sql\`DELETE FROM recipe_steps WHERE recipe_id=\${recipeId}\`;
+      await sql`DELETE FROM recipe_steps WHERE recipe_id=${recipeId}`;
       for(let index=0;index<steps.length;index++) {
-        await sql\`INSERT INTO recipe_steps(recipe_id,step_number,description,image_data) VALUES(\${recipeId},\${index+1},\${steps[index]},NULL)\`;
+        await sql`INSERT INTO recipe_steps(recipe_id,step_number,description,image_data) VALUES(${recipeId},${index+1},${steps[index]},NULL)`;
       }
       return NextResponse.json({success:true,id:recipeId});
     }
