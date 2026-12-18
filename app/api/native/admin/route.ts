@@ -166,7 +166,7 @@ export async function POST(request: Request) {
         const found=await sql`SELECT id FROM recipes WHERE id=${recipeId} LIMIT 1`;
         if(!found.length) return NextResponse.json({error:'Nie znaleziono przepisu.'},{status:404});
         const previous=await sql`SELECT id,image_data FROM recipe_steps WHERE recipe_id=${recipeId}`;
-        oldStepImages=new Map(previous.map(row=>[Number(row.id),row.image_data?String(row.image_data):null]));
+        oldStepImages=new Map<number,string|null>(previous.map(row=>[Number(row.id),row.image_data?String(row.image_data):null] as [number,string|null]));
         await sql`UPDATE recipes SET title=${title},description=${description},ingredients=${ingredients},steps=${steps.map(step=>step.description).join('\n')},
           category_id=${categories[0]??null},image_data=COALESCE(${image},image_data),prep_minutes=${prep},cook_minutes=${cook},servings=${servings},difficulty=${difficulty}
           WHERE id=${recipeId}`;
