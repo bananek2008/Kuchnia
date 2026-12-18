@@ -1,20 +1,9 @@
 import type { Metadata } from "next";
-import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CookForever 🥦 — Twoja kulinarna przestrzeń",
-  description: "Odkrywaj przepisy, zarządzaj swoim kontem i korzystaj z CookForever.",
-  applicationName: "CookForever 🥦",
-  appleWebApp: {
-    capable: true,
-    title: "CookForever 🥦",
-    statusBarStyle: "default",
-  },
-  icons: {
-    icon: [{ url: "/api/site-assets/app-icon" }],
-    apple: [{ url: "/api/site-assets/app-icon" }],
-    shortcut: [{ url: "/api/site-assets/app-icon" }],
-  },
+  title: "CookForever API",
+  description: "Backend API for the CookForever native application.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
