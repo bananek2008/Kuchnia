@@ -1,0 +1,34 @@
+name: Validate CookForever web backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/api/native/**"
+      - "app/api/auth/**"
+      - "lib/**"
+      - "middleware.ts"
+      - "next.config.ts"
+      - "package.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package.json
+      - name: Install dependencies
+        run: npm install
+      - name: Build Next.js application
+        env:
+          BETTER_AUTH_SECRET: validation-only-not-a-real-secret
+          BETTER_AUTH_URL: https://cookforever-pl.vercel.app
+        run: npm run build
