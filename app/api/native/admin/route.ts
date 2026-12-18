@@ -36,7 +36,7 @@ export async function GET(request: Request) {
   try {
     await ensureSchema();
     const [recipeRows,categoryRows,brandingRows]=await Promise.all([
-      sql\`SELECT r.id,r.title,r.description,r.ingredients,r.steps,r.published,r.image_data AS image,
+      sql\`SELECT r.id,r.title,r.description,r.ingredients,r.steps,r.published,(r.image_data IS NOT NULL) AS has_image,
         r.prep_minutes,r.cook_minutes,r.servings,r.difficulty,
         COALESCE(array_agg(DISTINCT rc.category_id) FILTER (WHERE rc.category_id IS NOT NULL),ARRAY[]::bigint[]) AS category_ids,
         COALESCE(array_agg(DISTINCT c.name) FILTER (WHERE c.name IS NOT NULL),ARRAY[]::text[]) AS category_names
@@ -52,11 +52,11 @@ export async function GET(request: Request) {
       WHERE recipe_id=ANY(\${ids}::bigint[]) ORDER BY recipe_id,step_number\`:[];
     const recipes=recipeRows.map(row=>{
       const currentSteps=stepRows.filter(step=>Number(step.recipe_id)===Number(row.id));
-      const legacySteps=String(row.steps??'').split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean);
+      const legacySteps=String(row.steps??'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
       return {
         id:Number(row.id),title:String(row.title),description:String(row.description??''),
         ingredients:String(row.ingredients??''),steps:String(row.steps??''),published:Boolean(row.published),
-        image:row.image?String(row.image):null,
+        image:null,has_image:Boolean(row.has_image),
         prep_minutes:row.prep_minutes===null?null:Number(row.prep_minutes),
         cook_minutes:row.cook_minutes===null?null:Number(row.cook_minutes),
         servings:row.servings===null?null:Number(row.servings),
@@ -139,7 +139,7 @@ export async function POST(request: Request) {
       let recipeId:number;
       if(action==='recipe.create') {
         const rows=await sql\`INSERT INTO recipes(title,description,ingredients,steps,category_id,published,image_data,prep_minutes,cook_minutes,servings,difficulty)
-          VALUES(\${title},\${description},\${ingredients},\${steps.join('\\n')},\${categories[0]??null},FALSE,\${image},\${prep},\${cook},\${servings},\${difficulty}) RETURNING id\`;
+          VALUES(\${title},\${description},\${ingredients},\${steps.join('\n')},\${categories[0]??null},FALSE,\${image},\${prep},\${cook},\${servings},\${difficulty}) RETURNING id\`;
         recipeId=Number(rows[0].id);
       } else {
         recipeId=Number(body.id);
