@@ -295,7 +295,7 @@ export default function App() {
   };
 
   const screenTitle = screen==='home'?'Odkrywaj przepisy':screen==='categories'?'Kategorie':screen==='account'?'Twoje konto':
-    screen==='detail'?'Przepis':screen==='login'?'Logowanie':screen==='register'?'Rejestracja':'Panel administratora';
+    screen==='detail'?'Przepis':screen==='login'?'Logowanie':screen==='register'?'Rejestracja':screen==='languages'?'Wybierz język':'Panel administratora';
 
   const renderRecipeCard = ({item}:{item:Recipe}) => (
     <Pressable onPress={()=>void openRecipe(item)} style={({pressed})=>[styles.recipeCard,pressed&&styles.cardPressed]}>
@@ -311,48 +311,49 @@ export default function App() {
 
   const renderHome = () => <ScrollView style={styles.flex} contentContainerStyle={{paddingBottom:26}}> 
     <View style={styles.hero}>
-      <View style={styles.heroTop}><Text style={styles.eyebrow}>TWOJA KULINARNA PRZESTRZEŃ</Text><Text style={styles.heroBadge}>🥦</Text></View>
-      <Text style={styles.heroTitle}>Gotuj. Odkrywaj.{"\n"}Smakuj więcej.</Text>
-      <Text style={styles.heroCopy}>Inspiracje, sprawdzone przepisy i pomysły na każdy dzień.</Text>
-      <View style={styles.searchBox}><Text style={styles.searchIcon}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder="Szukaj przepisu lub składnika..." placeholderTextColor="#A0AAA1" style={styles.searchInput}/></View>
+      <View style={styles.heroTop}><Text style={styles.eyebrow}>{t.eyebrow}</Text><Text style={styles.heroBadge}>🥦</Text></View>
+      <Text style={styles.heroTitle}>{t.title}</Text>
+      <Text style={styles.heroCopy}>{t.intro}</Text>
+      <View style={styles.searchBox}><Text style={styles.searchIcon}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder={t.search} placeholderTextColor="#A0AAA1" style={styles.searchInput}/></View>
     </View>
-    <View style={styles.sectionHeading}><View><Text style={styles.sectionTitle}>Kategorie</Text><Text style={styles.sectionSub}>Znajdź coś dla siebie</Text></View><Pressable onPress={()=>setScreen('categories')}><Text style={styles.seeAll}>Wszystkie ›</Text></Pressable></View>
+    <View style={styles.sectionHeading}><View><Text style={styles.sectionTitle}>{t.categories}</Text><Text style={styles.sectionSub}>{t.about}</Text></View><Pressable onPress={()=>setScreen('categories')}><Text style={styles.seeAll}>Wszystkie ›</Text></Pressable></View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-      <Pressable onPress={()=>setCategoryFilter(null)} style={[styles.chip,!categoryFilter&&styles.chipActive]}><Text style={[styles.chipText,!categoryFilter&&styles.chipTextActive]}>Wszystkie</Text></Pressable>
+      <Pressable onPress={()=>setCategoryFilter(null)} style={[styles.chip,!categoryFilter&&styles.chipActive]}><Text style={[styles.chipText,!categoryFilter&&styles.chipTextActive]}>{t.all}</Text></Pressable>
       {categories.map(c=><Pressable key={c.id} onPress={()=>setCategoryFilter(categoryFilter===c.id?null:c.id)} style={[styles.chip,categoryFilter===c.id&&styles.chipActive]}><Text style={[styles.chipText,categoryFilter===c.id&&styles.chipTextActive]}>{c.name}</Text></Pressable>)}
     </ScrollView>
-    <View style={styles.sectionHeading}><View><Text style={styles.sectionTitle}>Najnowsze przepisy</Text><Text style={styles.sectionSub}>{visibleRecipes.length} inspiracji do odkrycia</Text></View><Pressable onPress={()=>void loadPublic(true)}><Text style={styles.seeAll}>Odśwież ↻</Text></Pressable></View>
+    <View style={styles.sectionHeading}><View><Text style={styles.sectionTitle}>{t.explore}</Text><Text style={styles.sectionSub}>{visibleRecipes.length} {t.all.toLowerCase()}</Text></View><Pressable onPress={()=>void loadPublic(true)}><Text style={styles.seeAll}>Odśwież ↻</Text></Pressable></View>
     {loading?<View style={styles.centerLoading}><ActivityIndicator size="large" color="#258344"/><Text style={styles.muted}>Ładowanie przepisów…</Text></View>:error?<View style={styles.emptyCard}><Text style={styles.emptyTitle}>Nie udało się połączyć</Text><Text style={styles.muted}>{error}</Text><PrimaryButton title="Spróbuj ponownie" onPress={()=>void loadPublic()}/></View>:visibleRecipes.length===0?
-      <View style={styles.emptyCard}><Text style={styles.emptyEmoji}>🍲</Text><Text style={styles.emptyTitle}>{search?'Nie znaleziono przepisów':'Baza dopiero się rozgrzewa'}</Text><Text style={styles.muted}>{search?'Zmień nazwę dania lub składnik.':'Nowe przepisy pojawią się w tym miejscu.'}</Text></View>:
+      <View style={styles.emptyCard}><Text style={styles.emptyEmoji}>🍲</Text><Text style={styles.emptyTitle}>{search?t.noResults:t.empty}</Text><Text style={styles.muted}>{search?t.noResults:t.emptyText}</Text></View>:
       <View style={styles.recipeList}>{visibleRecipes.map((item,index)=>index%2===0?<View key={'recipe-row-'+index} style={styles.recipeColumns}>{renderRecipeCard({item})}{visibleRecipes[index+1]?renderRecipeCard({item:visibleRecipes[index+1]}):<View style={{flex:1}}/>}</View>:null)}</View>}
   </ScrollView>;
 
-  const renderCategories = () => <View style={styles.flex}>
-    <View style={styles.pageIntro}><Text style={styles.eyebrow}>PORZĄDKUJ SMAKI</Text><Text style={styles.pageTitle}>Kategorie</Text><Text style={styles.pageCopy}>Wybierz kategorię i przeglądaj pasujące przepisy.</Text></View>
+  const renderCategories = () => <ScrollView style={styles.flex} contentContainerStyle={{paddingBottom:26}}>
+    <View style={styles.pageIntro}><Text style={styles.eyebrow}>PORZĄDKUJ SMAKI</Text><Text style={styles.pageTitle}>{t.categories}</Text><Text style={styles.pageCopy}>{t.about}</Text></View>
     {categories.length===0?<View style={styles.emptyCard}><Text style={styles.emptyEmoji}>🗂️</Text><Text style={styles.emptyTitle}>Brak kategorii</Text><Text style={styles.muted}>Kategorie pojawią się tutaj po dodaniu przepisów.</Text></View>:
       <View style={styles.categoryGrid}>{categories.map(c=><Pressable key={c.id} onPress={()=>{setCategoryFilter(c.id);setScreen('home');}} style={({pressed})=>[styles.categoryCard,pressed&&styles.cardPressed]}><View style={styles.categoryIcon}><Text style={styles.categoryEmoji}>🍃</Text></View><Text style={styles.categoryTitle}>{c.name}</Text><Text style={styles.muted}>{c.recipe_count??recipes.filter(r=>(r.category||'').split(', ').includes(c.name)).length} przepisów</Text><Text style={styles.categoryArrow}>Odkrywaj ›</Text></Pressable>)}</View>}
-  </View>;
+  </ScrollView>;
 
   const renderAccount = () => <View style={styles.flex}>
-    <View style={styles.accountHero}><View style={styles.accountAvatar}><Text style={styles.accountAvatarText}>{session?.user?.name?.slice(0,1).toUpperCase()||'C'}</Text></View><Text style={styles.eyebrow}>TWOJE COOKFOREVER</Text><Text style={styles.pageTitle}>{session?.user?'Witaj ponownie':'Dołącz do CookForever'}</Text><Text style={styles.pageCopy}>{session?.user?session.user.email:'Zaloguj się, aby korzystać z konta i funkcji administratora.'}</Text></View>
+    <View style={styles.accountHero}><View style={styles.accountAvatar}><Text style={styles.accountAvatarText}>{session?.user?.name?.slice(0,1).toUpperCase()||'C'}</Text></View><Text style={styles.eyebrow}>COOKFOREVER</Text><Text style={styles.pageTitle}>{session?.user?'Witaj ponownie':t.register}</Text><Text style={styles.pageCopy}>{session?.user?session.user.email:'Zaloguj się, aby korzystać z konta i funkcji administratora.'}</Text></View>
     {sessionPending?<ActivityIndicator color="#258344" style={{margin:24}}/>:session?.user?<View style={styles.accountActions}>
       <View style={styles.infoCard}><Text style={styles.infoLabel}>ZALOGOWANE KONTO</Text><Text style={styles.infoValue}>{session.user.name}</Text><Text style={styles.muted}>{session.user.email}</Text></View>
-      {isAdmin?<PrimaryButton title="Otwórz panel administratora" onPress={()=>{setAdminTab('overview');setScreen('admin');}}/>:null}
-      <PrimaryButton title="Wyloguj się" secondary onPress={()=>void signOut()}/>
-    </View>:<View style={styles.accountActions}><PrimaryButton title="Zaloguj się" onPress={()=>{setAuthError('');setScreen('login');}}/><PrimaryButton title="Utwórz bezpłatne konto" secondary onPress={()=>{setAuthError('');setScreen('register');}}/></View>}
+      {isAdmin?<PrimaryButton title={t.admin} onPress={()=>{setAdminTab('overview');setScreen('admin');}}/>:null}
+      <PrimaryButton title={t.logout} secondary onPress={()=>void signOut()}/>
+      <PrimaryButton title={t.selectLanguage+': '+languageOptions.find(item=>item.code===language)?.native} secondary onPress={openLanguagePicker}/>
+    </View>:<View style={styles.accountActions}><PrimaryButton title={t.login} onPress={()=>{setAuthError('');setScreen('login');}}/><PrimaryButton title={t.register} secondary onPress={()=>{setAuthError('');setScreen('register');}}/><PrimaryButton title={t.selectLanguage+': '+languageOptions.find(item=>item.code===language)?.native} secondary onPress={openLanguagePicker}/></View>}
   </View>;
 
   const renderAuth = () => <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS==='ios'?'padding':undefined}>
     <View style={styles.authCard}>
       <View style={styles.logoMark}><Text style={styles.logoEmoji}>🥦</Text></View>
-      <Text style={styles.eyebrow}>{screen==='login'?'TWOJE KONTO':'DOŁĄCZ DO NAS'}</Text>
-      <Text style={styles.pageTitle}>{screen==='login'?'Witaj ponownie':'Utwórz konto'}</Text>
+      <Text style={styles.eyebrow}>COOKFOREVER</Text>
+      <Text style={styles.pageTitle}>{screen==='login'?t.login:t.register}</Text>
       <Text style={styles.pageCopy}>{screen==='login'?'Zaloguj się do swojego konta CookForever.':'Jedno konto, Twoje przepisy i kulinarne inspiracje.'}</Text>
       {screen==='register'?<Field label="Twoja nazwa" value={authName} onChangeText={setAuthName} placeholder="Jak mamy się do Ciebie zwracać?"/>:null}
       <Field label="Adres e-mail" value={authEmail} onChangeText={setAuthEmail} placeholder="nazwa@email.com" keyboardType="email-address"/>
       <Field label="Hasło" value={authPassword} onChangeText={setAuthPassword} placeholder="Minimum 8 znaków" secureTextEntry/>
       {authError?<Text style={styles.errorText}>{authError}</Text>:null}
-      <PrimaryButton title={authBusy?'Proszę czekać…':screen==='login'?'Zaloguj się':'Zarejestruj się'} onPress={()=>void submitAuth()} disabled={authBusy||!authEmail.trim()||authPassword.length<8||(screen==='register'&&!authName.trim())}/>
+      <PrimaryButton title={authBusy?'Proszę czekać…':screen==='login'?t.login:t.register} onPress={()=>void submitAuth()} disabled={authBusy||!authEmail.trim()||authPassword.length<8||(screen==='register'&&!authName.trim())}/>
       <PrimaryButton title="Wróć" secondary onPress={()=>setScreen('account')}/>
       <Pressable onPress={()=>setScreen(screen==='login'?'register':'login')}><Text style={styles.authSwitch}>{screen==='login'?'Nie masz konta? Utwórz je':'Masz już konto? Zaloguj się'}</Text></Pressable>
     </View>
@@ -364,17 +365,22 @@ export default function App() {
     const steps=selectedRecipe.steps_data?.length?selectedRecipe.steps_data:Array.isArray(selectedRecipe.steps)?selectedRecipe.steps:String(selectedRecipe.steps||'').split(/\r?\n/).filter(Boolean).map((description,index)=>({step_number:index+1,description,image_data:null}));
     return <ScrollView style={styles.flex} contentContainerStyle={styles.detailContent}>
       {imageOf(selectedRecipe)?<Image source={{uri:imageOf(selectedRecipe)!}} style={styles.detailImage}/>:<View style={[styles.detailImage,styles.recipePlaceholder]}><Text style={styles.detailEmoji}>🍲</Text></View>}
-      <View style={styles.detailHeader}><Text style={styles.eyebrow}>COOKFOREVER / PRZEPIS</Text><Text style={styles.detailTitle}>{selectedRecipe.title}</Text>{selectedRecipe.description?<Text style={styles.pageCopy}>{selectedRecipe.description}</Text>:null}
-        <View style={styles.detailMeta}><Text style={styles.metaPill}>◷ {selectedRecipe.prep_minutes??'—'} min przygotowania</Text><Text style={styles.metaPill}>♨ {selectedRecipe.cook_minutes??'—'} min gotowania</Text>{selectedRecipe.servings!=null?<Text style={styles.metaPill}>♧ {selectedRecipe.servings} por.</Text>:null}{formatDifficulty(selectedRecipe.difficulty)?<Text style={styles.metaPill}>{formatDifficulty(selectedRecipe.difficulty)}</Text>:null}</View>
+      <View style={styles.detailHeader}><Text style={styles.eyebrow}>COOKFOREVER / {detailT.recipe}</Text><Text style={styles.detailTitle}>{selectedRecipe.title}</Text>{selectedRecipe.description?<Text style={styles.pageCopy}>{selectedRecipe.description}</Text>:null}
+        <View style={styles.detailMeta}><Text style={styles.metaPill}>◷ {selectedRecipe.prep_minutes??'—'} {detailT.prepTime}</Text><Text style={styles.metaPill}>♨ {selectedRecipe.cook_minutes??'—'} {detailT.cookTime}</Text>{selectedRecipe.servings!=null?<Text style={styles.metaPill}>♧ {selectedRecipe.servings} {detailT.servings}</Text>:null}{formatDifficulty(selectedRecipe.difficulty)?<Text style={styles.metaPill}>{formatDifficulty(selectedRecipe.difficulty)}</Text>:null}</View>
       </View>
-      <View style={styles.detailSection}><Text style={styles.detailSectionTitle}>Składniki</Text><Text style={styles.muted}>Zaznaczaj składniki w trakcie przygotowań.</Text>
+      <View style={styles.detailSection}><Text style={styles.detailSectionTitle}>{detailT.ingredients}</Text><Text style={styles.muted}>Zaznaczaj składniki w trakcie przygotowań.</Text>
         {ingredients.map((name,index)=><Pressable key={index} onPress={()=>setCheckedIngredients(current=>current.includes(index)?current.filter(x=>x!==index):[...current,index])} style={styles.ingredientRow}><View style={[styles.ingredientCheck,checkedIngredients.includes(index)&&styles.ingredientChecked]}>{checkedIngredients.includes(index)?<Text style={styles.checkMark}>✓</Text>:null}</View><Text style={[styles.ingredientText,checkedIngredients.includes(index)&&styles.ingredientDone]}>{name}</Text></Pressable>)}
       </View>
-      <View style={styles.detailSection}><Text style={styles.detailSectionTitle}>Przygotowanie krok po kroku</Text>
-        {steps.map((step,index)=><View key={index} style={styles.stepRow}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>{String(index+1).padStart(2,'0')}</Text></View><View style={styles.stepBody}><Text style={styles.stepTitle}>Etap {index+1}</Text><Text style={styles.stepDescription}>{step.description}</Text>{(step.image_data||step.image)?<Image source={{uri:(step.image_data||step.image)!}} style={styles.stepImage}/>:null}</View></View>)}
+      <View style={styles.detailSection}><Text style={styles.detailSectionTitle}>{detailT.preparation}</Text>
+        {steps.map((step,index)=><View key={index} style={styles.stepRow}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>{String(index+1).padStart(2,'0')}</Text></View><View style={styles.stepBody}><Text style={styles.stepTitle}>{detailT.stage} {index+1}</Text><Text style={styles.stepDescription}>{step.description}</Text>{(step.image_data||step.image)?<Image source={{uri:(step.image_data||step.image)!}} style={styles.stepImage}/>:null}</View></View>)}
       </View>
     </ScrollView>;
   };
+
+  const renderLanguages = () => <ScrollView style={styles.flex} contentContainerStyle={styles.languageList}>
+    <View style={styles.pageIntro}><Text style={styles.eyebrow}>COOKFOREVER</Text><Text style={styles.pageTitle}>{t.selectLanguage}</Text><Text style={styles.pageCopy}>Wybierz język interfejsu aplikacji.</Text></View>
+    {languageOptions.map(item=><Pressable key={item.code} onPress={async()=>{await changeLanguage(item.code);setScreen(languageReturnScreen);}} style={[styles.languageOption,language===item.code&&styles.languageOptionActive]}><View style={styles.languageOptionText}><Text style={styles.languageNative}>{item.native}</Text><Text style={styles.muted}>{item.label}</Text></View><Text style={styles.languageCode}>{item.code.toUpperCase()}</Text>{language===item.code?<Text style={styles.languageCheck}>✓</Text>:null}</Pressable>)}
+  </ScrollView>;
 
   const renderAdmin = () => {
     if(!isAdmin) return <View style={styles.emptyCard}><Text style={styles.emptyTitle}>Brak dostępu</Text><Text style={styles.muted}>Ta część aplikacji jest dostępna wyłącznie dla administratora.</Text></View>;
@@ -439,14 +445,15 @@ export default function App() {
   return <SafeAreaView style={styles.safe}>
     <StatusBar barStyle="dark-content" backgroundColor="#F6F8F2"/>
     <View style={styles.topbar}>
-      {screen==='detail'||screen==='login'||screen==='register'||screen==='admin'
-        ? <Pressable onPress={()=>setScreen(screen==='detail'?'home':screen==='admin'?'account':'account')} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
+      {screen==='detail'||screen==='login'||screen==='register'||screen==='admin'||screen==='languages'
+        ? <Pressable onPress={()=>setScreen(screen==='detail'?'home':screen==='admin'?'account':screen==='languages'?languageReturnScreen:'account')} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
         : <View style={styles.brandIcon}><Image source={require("./assets/icon.png")} style={{width:42,height:42,borderRadius:14}} /></View>}
       <View style={styles.brandTextWrap}><Text style={styles.brandName}>CookForever</Text><Text style={styles.brandTagline}>{screenTitle}</Text></View>
       {screen==='home'?<Pressable onPress={()=>void loadPublic(true)} style={styles.refreshButton}><Text style={styles.refreshGlyph}>↻</Text></Pressable>:null}
+      {screen==='home'||screen==='categories'||screen==='account'||screen==='admin'?<Pressable onPress={openLanguagePicker} style={styles.languageButton}><Text style={styles.languageButtonText}>{language.toUpperCase()}</Text></Pressable>:null}
     </View>
     {screen==='home'?renderHome():screen==='categories'?renderCategories():screen==='account'?renderAccount():
-      screen==='detail'?renderDetail():screen==='login'||screen==='register'?renderAuth():renderAdmin()}
+      screen==='detail'?renderDetail():screen==='login'||screen==='register'?renderAuth():screen==='languages'?renderLanguages():renderAdmin()}
     {mainTab?<View style={styles.bottomNav}>
       <Pressable onPress={()=>setScreen('home')} style={styles.navItem}><Text style={[styles.navIcon,screen==='home'&&styles.navActive]}>⌂</Text><Text style={[styles.navLabel,screen==='home'&&styles.navActive]}>Odkrywaj</Text></Pressable>
       <Pressable onPress={()=>setScreen('categories')} style={styles.navItem}><Text style={[styles.navIcon,screen==='categories'&&styles.navActive]}>▦</Text><Text style={[styles.navLabel,screen==='categories'&&styles.navActive]}>Kategorie</Text></Pressable>
@@ -558,6 +565,16 @@ const styles=StyleSheet.create({
   stepTitle:{fontSize:12,fontWeight:'900',color:'#2C4932',marginBottom:5},
   stepDescription:{fontSize:13,lineHeight:20,color:'#617163'},
   stepImage:{width:'100%',height:175,borderRadius:14,marginTop:10},
+  languageButton:{height:36,minWidth:40,paddingHorizontal:9,borderRadius:12,backgroundColor:'#EEF4EC',alignItems:'center',justifyContent:'center',marginLeft:8},
+  languageButtonText:{fontSize:11,fontWeight:'900',color:'#287A42'},
+  languageList:{paddingHorizontal:17,paddingBottom:30},
+  languageOption:{minHeight:70,paddingHorizontal:16,paddingVertical:13,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#E7ECE4',borderRadius:16,marginBottom:9,flexDirection:'row',alignItems:'center',gap:12},
+  languageOptionActive:{borderColor:'#2C8647',backgroundColor:'#F3F8F1'},
+  languageOptionText:{flex:1},
+  languageNative:{fontSize:15,fontWeight:'900',color:'#294330'},
+  languageCode:{fontSize:11,fontWeight:'900',color:'#79907B'},
+  languageCheck:{fontSize:18,fontWeight:'900',color:'#247A40'},
+  dividerLine:{height:1,backgroundColor:'#E6ECE3',marginTop:20,marginBottom:13},
   bottomNav:{height:68,backgroundColor:'#FFFFFF',borderTopWidth:1,borderTopColor:'#E8EDE5',flexDirection:'row',justifyContent:'space-around',alignItems:'center',paddingBottom:3},
   navItem:{alignItems:'center',justifyContent:'center',minWidth:80},
   navIcon:{fontSize:22,color:'#9BA79A'},
