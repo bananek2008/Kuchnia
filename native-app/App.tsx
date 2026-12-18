@@ -5,27 +5,30 @@ import {
   Text, TextInput, View
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import * as SecureStore from 'expo-secure-store';
 import { authClient } from './lib/auth-client';
+import { homeTranslations, languageOptions, recipeDetailTranslations, type LanguageCode } from './lib/i18n';
 
 const API = 'https://cookforever-pl.vercel.app';
-type Screen = 'home' | 'categories' | 'account' | 'detail' | 'login' | 'register' | 'admin';
+type Screen = 'home' | 'categories' | 'account' | 'detail' | 'login' | 'register' | 'admin' | 'languages';
 type Recipe = {
   id:number; title:string; description:string; ingredients:string; steps?:string|{step_number:number;description:string;image?:string|null;image_data?:string|null}[];
   image?:string|null; image_data?:string|null; has_image?:boolean; category?:string|null; category_names?:string[];
   prep_minutes:number|null; cook_minutes:number|null; servings:number|null; difficulty:string|null;
   published?:boolean; categories?:{id:number;name:string}[];
-  steps_data?:{step_number:number;description:string;image_data?:string|null}[];
+  steps_data?:{id?:number;step_number:number;description:string;image_data?:string|null}[];
 };
 type Category = {id:number;name:string;recipe_count?:number};
-type AdminData = {recipes:Recipe[];categories:Category[];appIcon?:string|null};
+type AdminData = {recipes:Recipe[];categories:Category[];appIcon?:string|null;logo?:string|null};
+type RecipeStepForm = {id?:number;description:string;image:string|null;existingImage?:string|null};
 type RecipeForm = {
   title:string; description:string; ingredients:string; prep_minutes:string;
   cook_minutes:string; servings:string; difficulty:string; category_ids:number[];
-  steps:string[]; image:string|null;
+  steps:RecipeStepForm[]; image:string|null;
 };
 const blankForm:RecipeForm = {
   title:'',description:'',ingredients:'',prep_minutes:'',cook_minutes:'',
-  servings:'',difficulty:'',category_ids:[],steps:[''],image:null
+  servings:'',difficulty:'',category_ids:[],steps:[{description:'',image:null}],image:null
 };
 
 async function api(path:string, body?:unknown) {
@@ -81,6 +84,10 @@ function Field({label,value,onChangeText,placeholder,multiline=false,keyboardTyp
 export default function App() {
   const {data:session,isPending:sessionPending} = authClient.useSession();
   const [screen,setScreen] = useState<Screen>('home');
+  const [language,setLanguage] = useState<LanguageCode>('pl');
+  const [languageReturnScreen,setLanguageReturnScreen] = useState<Screen>('home');
+  const t = homeTranslations[language];
+  const detailT = recipeDetailTranslations[language];
   const [recipes,setRecipes] = useState<Recipe[]>([]);
   const [categories,setCategories] = useState<Category[]>([]);
   const [loading,setLoading] = useState(true);
@@ -117,15 +124,29 @@ export default function App() {
 
   useEffect(()=>{void loadPublic();},[loadPublic]);
   useEffect(()=>{
+    let mounted=true;
+    SecureStore.getItemAsync('cookforever-language').then(value=>{
+      if(mounted && languageOptions.some(item=>item.code===value)) setLanguage(value as LanguageCode);
+    }).catch(()=>{});
+    return ()=>{mounted=false;};
+  },[]);
+  const changeLanguage = async (value:LanguageCode) => {
+    setLanguage(value);
+    try { await SecureStore.setItemAsync('cookforever-language',value); }
+    catch { Alert.alert('Język','Nie udało się zapisać ustawienia języka.'); }
+  };
+  const openLanguagePicker = () => { setLanguageReturnScreen(screen); setScreen('languages'); };
+  useEffect(()=>{
     const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{
       if(screen==='admin'){setScreen('account');return true;}
+      if(screen==='languages'){setScreen(languageReturnScreen);return true;}
       if(screen==='detail'){setScreen('home');return true;}
       if(screen==='login'||screen==='register'){setScreen('account');return true;}
       if(screen==='categories'||screen==='account'){setScreen('home');return true;}
       return false;
     });
     return ()=>subscription.remove();
-  },[screen]);
+  },[screen,languageReturnScreen]);
   useEffect(()=>{if(screen==='admin'&&isAdmin) void loadAdmin();},[screen,isAdmin]);
 
   const loadAdmin = async () => {
@@ -134,6 +155,7 @@ export default function App() {
       setCategories(data.categories||[]);
       setAdminRecipes(data.recipes||[]);
       setAppIcon(data.appIcon||null);
+      setAppLogo(data.logo||null);
     } catch(e) {
       Alert.alert('Panel administratora',e instanceof Error?e.message:'Nie udało się pobrać danych.');
       setScreen('account');
@@ -189,6 +211,7 @@ export default function App() {
   const [renamingCategoryId,setRenamingCategoryId] = useState<number|null>(null);
   const [renameValue,setRenameValue] = useState('');
   const [appIcon,setAppIcon] = useState<string|null>(null);
+  const [appLogo,setAppLogo] = useState<string|null>(null);
 
   const setForm = (key:keyof RecipeForm,value:any) => setRecipeForm(current=>({...current,[key]:value}));
   const pickImage = async ():Promise<string|null> => {
@@ -206,26 +229,26 @@ export default function App() {
   const startNewRecipe = () => {
     setEditingRecipeId(null);
     setShowRecipeForm(true);
-    setRecipeForm({...blankForm,steps:['']});
+    setRecipeForm({...blankForm,steps:[{description:'',image:null}]});
     setAdminTab('recipes');
   };
   const startEditRecipe = (item:Recipe) => {
     setEditingRecipeId(item.id);
     setShowRecipeForm(true);
-    const itemSteps=(item.steps_data||[]).map(s=>s.description);
-    const legacy=itemSteps.length?itemSteps:String(item.steps||'').split(/\r?\n/).filter(Boolean);
+    const itemSteps=(item.steps_data||[]).map(s=>({id:s.id,description:s.description,image:null,existingImage:s.image_data||null}));
+    const legacy=itemSteps.length?itemSteps:String(item.steps||'').split(/\r?\n/).filter(Boolean).map(description=>({description,image:null}));
     setRecipeForm({
       title:item.title,description:item.description||'',ingredients:item.ingredients||'',
       prep_minutes:item.prep_minutes==null?'':String(item.prep_minutes),
       cook_minutes:item.cook_minutes==null?'':String(item.cook_minutes),
       servings:item.servings==null?'':String(item.servings),difficulty:item.difficulty||'',
       category_ids:(item.categories||[]).map(c=>c.id),
-      steps:legacy.length?legacy:[''],image:null
+      steps:legacy.length?legacy:[{description:'',image:null}],image:null
     });
     setAdminTab('recipes');
   };
   const saveRecipe = async () => {
-    if(!recipeForm.title.trim()||!recipeForm.ingredients.trim()||!recipeForm.steps.some(s=>s.trim())){
+    if(!recipeForm.title.trim()||!recipeForm.ingredients.trim()||!recipeForm.steps.some(s=>s.description.trim())){
       Alert.alert('Uzupełnij formularz','Tytuł, składniki i co najmniej jeden etap przygotowania są wymagane.');return;
     }
     setAdminBusy(true);
@@ -235,7 +258,7 @@ export default function App() {
         id:editingRecipeId,
         recipe:{
           ...recipeForm,title:recipeForm.title.trim(),description:recipeForm.description.trim(),
-          ingredients:recipeForm.ingredients.trim(),steps:recipeForm.steps.map(s=>s.trim()).filter(Boolean)
+          ingredients:recipeForm.ingredients.trim(),steps:recipeForm.steps.filter(s=>s.description.trim()).map(s=>({id:s.id,description:s.description.trim(),image:s.image}))
         }
       });
       setRecipeForm(blankForm);setEditingRecipeId(null);setShowRecipeForm(false);
@@ -259,6 +282,11 @@ export default function App() {
     if(!renamingCategoryId||!renameValue.trim()) return;
     await adminAction('category.rename',{id:renamingCategoryId,name:renameValue.trim()});
     setRenamingCategoryId(null);setRenameValue('');
+  };
+  const saveAppLogo = async () => {
+    if(!appLogo){Alert.alert('Brak grafiki','Najpierw wybierz plik logo.');return;}
+    await adminAction('branding.logo',{image:appLogo});
+    Alert.alert('Zapisano logo','Logo zostało zapisane w ustawieniach CookForever.');
   };
   const saveAppIcon = async () => {
     if(!appIcon){Alert.alert('Brak grafiki','Najpierw wybierz kwadratowy obraz ikony.');return;}
