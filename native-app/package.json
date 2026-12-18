@@ -17,7 +17,9 @@
     "react-native-safe-area-context": "~5.6.2",
     "better-auth": "^1.7.0",
     "@better-auth/expo": "^1.7.0",
-    "sharp": "^0.34.5"
+    "sharp": "^0.34.5",
+    "expo-linking": "~55.0.17",
+    "expo-constants": "~55.0.17"
   },
   "devDependencies": {
     "@types/react": "~19.2.10",
