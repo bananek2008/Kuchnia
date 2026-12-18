@@ -1,2 +1,2 @@
-CookForever native-only release.
-Includes ten interface languages, persisted language selection, native recipe/category/account/admin screens, recipe step photo management, logo and icon settings, Neon PostgreSQL persistence, Better Auth Expo sessions, and no public website or WebView.
+CookForever final native-only Android release.
+Contains latest UI, Neon/Better Auth integration, admin recipe CRUD, per-step photos, categories, local language persistence, and no WebView or public website screens.
