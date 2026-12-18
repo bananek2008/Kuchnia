@@ -110,13 +110,16 @@ export default function App() {
     if(!quiet) setLoading(true);
     setError('');
     try {
-      const [recipeResult,categoryResult] = await Promise.all([
+      const [recipeResult,categoryResult,brandingResult] = await Promise.all([
         fetch(API+'/api/recipes',{headers:{Accept:'application/json'},cache:'no-store'}).then(r=>r.json()),
-        fetch(API+'/api/categories',{headers:{Accept:'application/json'},cache:'no-store'}).then(r=>r.json())
+        fetch(API+'/api/categories',{headers:{Accept:'application/json'},cache:'no-store'}).then(r=>r.json()),
+        fetch(API+'/api/site-assets',{headers:{Accept:'application/json'},cache:'no-store'}).then(r=>r.json()).catch(()=>({}))
       ]);
       if(recipeResult.error) throw new Error(recipeResult.error);
       setRecipes(Array.isArray(recipeResult.recipes)?recipeResult.recipes:[]);
       setCategories(Array.isArray(categoryResult.categories)?categoryResult.categories:[]);
+      setAppLogo(typeof brandingResult.logo==='string'&&brandingResult.logo.startsWith('data:image/')?brandingResult.logo:null);
+      setAppIcon(typeof brandingResult.appIcon==='string'&&brandingResult.appIcon.startsWith('data:image/')?brandingResult.appIcon:null);
     } catch(e) {
       setError(e instanceof Error?e.message:'Nie udało się pobrać przepisów.');
     } finally {setLoading(false);setRefreshing(false);}
@@ -294,8 +297,8 @@ export default function App() {
     Alert.alert('Zapisano ikonę','Nowa grafika została zapisana. Do zmiany ikony na ekranie telefonu wymagane jest nowe wydanie APK.');
   };
 
-  const screenTitle = screen==='home'?'Odkrywaj przepisy':screen==='categories'?'Kategorie':screen==='account'?'Twoje konto':
-    screen==='detail'?'Przepis':screen==='login'?'Logowanie':screen==='register'?'Rejestracja':screen==='languages'?'Wybierz język':'Panel administratora';
+  const screenTitle = screen==='home'?t.explore:screen==='categories'?t.categories:screen==='account'?t.account:
+    screen==='detail'?detailT.recipe:screen==='login'?t.login:screen==='register'?t.register:screen==='languages'?t.selectLanguage:t.admin;
 
   const renderRecipeCard = ({item}:{item:Recipe}) => (
     <Pressable onPress={()=>void openRecipe(item)} style={({pressed})=>[styles.recipeCard,pressed&&styles.cardPressed]}>
@@ -330,11 +333,11 @@ export default function App() {
   const renderCategories = () => <ScrollView style={styles.flex} contentContainerStyle={{paddingBottom:26}}>
     <View style={styles.pageIntro}><Text style={styles.eyebrow}>PORZĄDKUJ SMAKI</Text><Text style={styles.pageTitle}>{t.categories}</Text><Text style={styles.pageCopy}>{t.about}</Text></View>
     {categories.length===0?<View style={styles.emptyCard}><Text style={styles.emptyEmoji}>🗂️</Text><Text style={styles.emptyTitle}>Brak kategorii</Text><Text style={styles.muted}>Kategorie pojawią się tutaj po dodaniu przepisów.</Text></View>:
-      <View style={styles.categoryGrid}>{categories.map(c=><Pressable key={c.id} onPress={()=>{setCategoryFilter(c.id);setScreen('home');}} style={({pressed})=>[styles.categoryCard,pressed&&styles.cardPressed]}><View style={styles.categoryIcon}><Text style={styles.categoryEmoji}>🍃</Text></View><Text style={styles.categoryTitle}>{c.name}</Text><Text style={styles.muted}>{c.recipe_count??recipes.filter(r=>(r.category||'').split(', ').includes(c.name)).length} przepisów</Text><Text style={styles.categoryArrow}>Odkrywaj ›</Text></Pressable>)}</View>}
+      <View style={styles.categoryGrid}>{categories.map(c=><Pressable key={c.id} onPress={()=>{setCategoryFilter(c.id);setScreen('home');}} style={({pressed})=>[styles.categoryCard,pressed&&styles.cardPressed]}><View style={styles.categoryIcon}><Text style={styles.categoryEmoji}>🍃</Text></View><Text style={styles.categoryTitle}>{c.name}</Text><Text style={styles.muted}>{c.recipe_count??recipes.filter(r=>(r.category||'').split(', ').includes(c.name)).length} {t.recipeCount}</Text><Text style={styles.categoryArrow}>{t.explore} ›</Text></Pressable>)}</View>}
   </ScrollView>;
 
   const renderAccount = () => <View style={styles.flex}>
-    <View style={styles.accountHero}><View style={styles.accountAvatar}><Text style={styles.accountAvatarText}>{session?.user?.name?.slice(0,1).toUpperCase()||'C'}</Text></View><Text style={styles.eyebrow}>COOKFOREVER</Text><Text style={styles.pageTitle}>{session?.user?'Witaj ponownie':t.register}</Text><Text style={styles.pageCopy}>{session?.user?session.user.email:'Zaloguj się, aby korzystać z konta i funkcji administratora.'}</Text></View>
+    <View style={styles.accountHero}><View style={styles.accountAvatar}><Text style={styles.accountAvatarText}>{session?.user?.name?.slice(0,1).toUpperCase()||'C'}</Text></View><Text style={styles.eyebrow}>COOKFOREVER</Text><Text style={styles.pageTitle}>{session?.user?'Witaj ponownie':t.register}</Text><Text style={styles.pageCopy}>{session?.user?session.user.email:t.intro}</Text></View>
     {sessionPending?<ActivityIndicator color="#258344" style={{margin:24}}/>:session?.user?<View style={styles.accountActions}>
       <View style={styles.infoCard}><Text style={styles.infoLabel}>ZALOGOWANE KONTO</Text><Text style={styles.infoValue}>{session.user.name}</Text><Text style={styles.muted}>{session.user.email}</Text></View>
       {isAdmin?<PrimaryButton title={t.admin} onPress={()=>{setAdminTab('overview');setScreen('admin');}}/>:null}
@@ -348,14 +351,14 @@ export default function App() {
       <View style={styles.logoMark}><Text style={styles.logoEmoji}>🥦</Text></View>
       <Text style={styles.eyebrow}>COOKFOREVER</Text>
       <Text style={styles.pageTitle}>{screen==='login'?t.login:t.register}</Text>
-      <Text style={styles.pageCopy}>{screen==='login'?'Zaloguj się do swojego konta CookForever.':'Jedno konto, Twoje przepisy i kulinarne inspiracje.'}</Text>
+      <Text style={styles.pageCopy}>{t.intro}</Text>
       {screen==='register'?<Field label="Twoja nazwa" value={authName} onChangeText={setAuthName} placeholder="Jak mamy się do Ciebie zwracać?"/>:null}
       <Field label="Adres e-mail" value={authEmail} onChangeText={setAuthEmail} placeholder="nazwa@email.com" keyboardType="email-address"/>
       <Field label="Hasło" value={authPassword} onChangeText={setAuthPassword} placeholder="Minimum 8 znaków" secureTextEntry/>
       {authError?<Text style={styles.errorText}>{authError}</Text>:null}
       <PrimaryButton title={authBusy?'Proszę czekać…':screen==='login'?t.login:t.register} onPress={()=>void submitAuth()} disabled={authBusy||!authEmail.trim()||authPassword.length<8||(screen==='register'&&!authName.trim())}/>
       <PrimaryButton title="Wróć" secondary onPress={()=>setScreen('account')}/>
-      <Pressable onPress={()=>setScreen(screen==='login'?'register':'login')}><Text style={styles.authSwitch}>{screen==='login'?'Nie masz konta? Utwórz je':'Masz już konto? Zaloguj się'}</Text></Pressable>
+      <Pressable onPress={()=>setScreen(screen==='login'?'register':'login')}><Text style={styles.authSwitch}>{screen==='login'?t.register:t.login}</Text></Pressable>
     </View>
   </KeyboardAvoidingView>;
 
@@ -366,7 +369,7 @@ export default function App() {
     return <ScrollView style={styles.flex} contentContainerStyle={styles.detailContent}>
       {imageOf(selectedRecipe)?<Image source={{uri:imageOf(selectedRecipe)!}} style={styles.detailImage}/>:<View style={[styles.detailImage,styles.recipePlaceholder]}><Text style={styles.detailEmoji}>🍲</Text></View>}
       <View style={styles.detailHeader}><Text style={styles.eyebrow}>COOKFOREVER / {detailT.recipe}</Text><Text style={styles.detailTitle}>{selectedRecipe.title}</Text>{selectedRecipe.description?<Text style={styles.pageCopy}>{selectedRecipe.description}</Text>:null}
-        <View style={styles.detailMeta}><Text style={styles.metaPill}>◷ {selectedRecipe.prep_minutes??'—'} {detailT.prepTime}</Text><Text style={styles.metaPill}>♨ {selectedRecipe.cook_minutes??'—'} {detailT.cookTime}</Text>{selectedRecipe.servings!=null?<Text style={styles.metaPill}>♧ {selectedRecipe.servings} {detailT.servings}</Text>:null}{formatDifficulty(selectedRecipe.difficulty)?<Text style={styles.metaPill}>{formatDifficulty(selectedRecipe.difficulty)}</Text>:null}</View>
+        <View style={styles.detailMeta}><Text style={styles.metaPill}>◷ {selectedRecipe.prep_minutes??'—'} {detailT.prepTime}</Text><Text style={styles.metaPill}>♨ {selectedRecipe.cook_minutes??'—'} {detailT.cookTime}</Text>{selectedRecipe.servings!=null?<Text style={styles.metaPill}>♧ {selectedRecipe.servings} {detailT.servings}</Text>:null}{selectedRecipe.difficulty?<Text style={styles.metaPill}>{selectedRecipe.difficulty==='easy'?detailT.easy:selectedRecipe.difficulty==='medium'?detailT.medium:detailT.hard}</Text>:null}</View>
       </View>
       <View style={styles.detailSection}><Text style={styles.detailSectionTitle}>{detailT.ingredients}</Text><Text style={styles.muted}>Zaznaczaj składniki w trakcie przygotowań.</Text>
         {ingredients.map((name,index)=><Pressable key={index} onPress={()=>setCheckedIngredients(current=>current.includes(index)?current.filter(x=>x!==index):[...current,index])} style={styles.ingredientRow}><View style={[styles.ingredientCheck,checkedIngredients.includes(index)&&styles.ingredientChecked]}>{checkedIngredients.includes(index)?<Text style={styles.checkMark}>✓</Text>:null}</View><Text style={[styles.ingredientText,checkedIngredients.includes(index)&&styles.ingredientDone]}>{name}</Text></Pressable>)}
@@ -451,7 +454,7 @@ export default function App() {
     <View style={styles.topbar}>
       {screen==='detail'||screen==='login'||screen==='register'||screen==='admin'||screen==='languages'
         ? <Pressable onPress={()=>setScreen(screen==='detail'?'home':screen==='admin'?'account':screen==='languages'?languageReturnScreen:'account')} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
-        : <View style={styles.brandIcon}><Image source={require("./assets/icon.png")} style={{width:42,height:42,borderRadius:14}} /></View>}
+        : <View style={styles.brandIcon}><Image source={appLogo?{uri:appLogo}:require("./assets/icon.png")} style={{width:42,height:42,borderRadius:14}} resizeMode="cover" /></View>}
       <View style={styles.brandTextWrap}><Text style={styles.brandName}>CookForever</Text><Text style={styles.brandTagline}>{screenTitle}</Text></View>
       {screen==='home'?<Pressable onPress={()=>void loadPublic(true)} style={styles.refreshButton}><Text style={styles.refreshGlyph}>↻</Text></Pressable>:null}
       {screen==='home'||screen==='categories'||screen==='account'||screen==='admin'?<Pressable onPress={openLanguagePicker} style={styles.languageButton}><Text style={styles.languageButtonText}>{language.toUpperCase()}</Text></Pressable>:null}
@@ -459,9 +462,9 @@ export default function App() {
     {screen==='home'?renderHome():screen==='categories'?renderCategories():screen==='account'?renderAccount():
       screen==='detail'?renderDetail():screen==='login'||screen==='register'?renderAuth():screen==='languages'?renderLanguages():renderAdmin()}
     {mainTab?<View style={styles.bottomNav}>
-      <Pressable onPress={()=>setScreen('home')} style={styles.navItem}><Text style={[styles.navIcon,screen==='home'&&styles.navActive]}>⌂</Text><Text style={[styles.navLabel,screen==='home'&&styles.navActive]}>Odkrywaj</Text></Pressable>
-      <Pressable onPress={()=>setScreen('categories')} style={styles.navItem}><Text style={[styles.navIcon,screen==='categories'&&styles.navActive]}>▦</Text><Text style={[styles.navLabel,screen==='categories'&&styles.navActive]}>Kategorie</Text></Pressable>
-      <Pressable onPress={()=>setScreen('account')} style={styles.navItem}><Text style={[styles.navIcon,screen==='account'&&styles.navActive]}>◉</Text><Text style={[styles.navLabel,screen==='account'&&styles.navActive]}>Konto</Text></Pressable>
+      <Pressable onPress={()=>setScreen('home')} style={styles.navItem}><Text style={[styles.navIcon,screen==='home'&&styles.navActive]}>⌂</Text><Text style={[styles.navLabel,screen==='home'&&styles.navActive]}>{t.explore}</Text></Pressable>
+      <Pressable onPress={()=>setScreen('categories')} style={styles.navItem}><Text style={[styles.navIcon,screen==='categories'&&styles.navActive]}>▦</Text><Text style={[styles.navLabel,screen==='categories'&&styles.navActive]}>{t.categories}</Text></Pressable>
+      <Pressable onPress={()=>setScreen('account')} style={styles.navItem}><Text style={[styles.navIcon,screen==='account'&&styles.navActive]}>◉</Text><Text style={[styles.navLabel,screen==='account'&&styles.navActive]}>{t.account}</Text></Pressable>
     </View>:null}
   </SafeAreaView>;
 }
