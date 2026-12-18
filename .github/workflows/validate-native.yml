@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "native-app/**"
+      - ".github/workflows/validate-native.yml"
 
 permissions:
   contents: read
