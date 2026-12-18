@@ -1,1 +1,2 @@
-Native-only CookForever Android release; remove website UI; full native app build.
+CookForever native-only release.
+Includes ten interface languages, persisted language selection, native recipe/category/account/admin screens, recipe step photo management, logo and icon settings, Neon PostgreSQL persistence, Better Auth Expo sessions, and no public website or WebView.
