@@ -6,7 +6,14 @@ const root = process.cwd();
 const assets = path.join(root, 'assets');
 const SIZE = 1024;
 const source = path.join(assets, 'cookforever-icon.webp');
+const encodedSource = path.join(assets, 'cookforever-icon.webp.base64');
 await fs.mkdir(assets, { recursive: true });
+const encoded = (await fs.readFile(encodedSource, 'utf8')).trim();
+const decoded = Buffer.from(encoded, 'base64');
+if (decoded.length < 5000 || decoded.subarray(0, 4).toString('ascii') !== 'RIFF' || decoded.subarray(8, 12).toString('ascii') !== 'WEBP') {
+  throw new Error('The bundled square CookForever icon is invalid or incomplete.');
+}
+await fs.writeFile(source, decoded);
 
 // The square user-supplied image is used edge-to-edge. No contain-fit padding,
 // no 60% safe-zone shrink and no automatic zoom-out: Android applies its own
