@@ -12,7 +12,11 @@
     "expo": "~55.0.0",
     "react": "19.2.0",
     "react-native": "0.83.0",
-    "react-native-webview": "13.16.0",
+    "expo-image-picker": "~55.0.24",
+    "expo-secure-store": "~55.0.18",
+    "react-native-safe-area-context": "~5.6.2",
+    "better-auth": "^1.7.0",
+    "@better-auth/expo": "^1.7.0",
     "sharp": "^0.34.5"
   },
   "devDependencies": {
