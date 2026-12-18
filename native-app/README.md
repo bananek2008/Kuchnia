@@ -1,39 +1,42 @@
-# CookForever — strona i aplikacja
+# CookForever — aplikacja Android
 
-## Strona internetowa
+## Aplikacja
 
-- Produkcja: https://cookforever-pl.vercel.app
-- Repozytorium: https://github.com/bananek2008/Kuchnia
-- Backend: Neon PostgreSQL + Better Auth
+CookForever jest samodzielną aplikacją React Native / Expo. Nie uruchamia strony internetowej w WebView i nie zawiera ekranu pobierania ani instalowania własnego APK.
 
-## Natywna aplikacja Android
+Natywne ekrany aplikacji:
+- odkrywanie i wyszukiwanie opublikowanych przepisów,
+- filtrowanie i przeglądanie kategorii,
+- pełne szczegóły przepisu, składniki do odhaczania, czasy i instrukcja,
+- rejestracja i logowanie adresem e-mail oraz hasłem,
+- konto użytkownika,
+- panel administratora dostępny wyłącznie po zalogowaniu na konto administratora.
 
-Aplikacja Android otwiera pełną, responsywną stronę CookForever we wbudowanym komponencie WebView. To celowe: publiczne centrum, szczegóły przepisów, logowanie, rejestracja i panel administratora korzystają z dokładnie tych samych komponentów HTML/CSS, tras, API i sesji co wersja internetowa. Nie ma osobnej, uproszczonej kopii interfejsu do utrzymywania.
+Aplikacja pobiera dane i zapisuje zmiany przez API CookForever, korzystając z tej samej bazy Neon PostgreSQL co usługa internetowa. Interfejs i nawigacja są natywne; połączenie internetowe jest wymagane do pobierania i synchronizowania danych oraz logowania.
 
-- Strona startowa aplikacji: `https://cookforever-pl.vercel.app/`
-- Centrum nawigacji: `/centrum`
-- Logowanie: `/logowanie`
-- Rejestracja: `/rejestracja`
-- Panel administratora: `/admin`
+## Strona instalacyjna
 
-Sesja Better Auth jest utrzymywana przez pamięć cookies i pamięć DOM WebView. Dostęp do panelu administratora nadal jest sprawdzany po stronie serwera — sam widok WebView nie nadaje uprawnień.
+Adres https://cookforever-pl.vercel.app/ służy wyłącznie jako strona pobierania aktualnego APK. Pozostałe widoki strony nie są wystawiane jako alternatywny interfejs aplikacji. API pozostaje dostępne dla natywnej aplikacji.
 
-Linki zewnętrzne otwierają się w przeglądarce systemowej. Pobieranie APK również przekazywane jest do przeglądarki Androida, aby system mógł zapisać instalator i uruchomić instalację. Przycisk Wstecz telefonu porusza się po historii nawigacji strony.
+## Ikona
 
-## Ikona Androida
+Plik `assets/cookforever-icon.webp.base64` zawiera kwadratową grafikę dostarczoną dla CookForever. Skrypt `npm run prepare:assets` dekoduje ją, sprawdza poprawność nagłówka WebP i tworzy zasoby Androida. Ikona jest generowana bez automatycznego zmniejszania do 60–76% pola — maskę nakłada launcher telefonu.
 
-Skrypt `npm run prepare:assets` pobiera aktualną ikonę z ustawień CookForever. Przygotowuje osobną warstwę foreground dla adaptive icon Androida z 60-procentowym rozmiarem i przezroczystym marginesem, a tło dobiera z koloru narożników obrazu (gdy jest jednolite). Dzięki temu launcher nie przycina głównego znaku i nie przybliża go do krawędzi.
+## Backend i bezpieczeństwo
+
+- Neon PostgreSQL przechowuje przepisy, kategorie i ustawienia marki.
+- Better Auth obsługuje konta e-mail/hasło. W aplikacji natywnej używany jest adapter Expo i bezpieczne przechowywanie sesji.
+- Panel administratora i jego API ponownie weryfikują po stronie serwera e-mail administratora i rolę `admin`. Ukrycie przycisku w interfejsie nie jest traktowane jako zabezpieczenie.
+- API panelu nie udostępnia operacji administracyjnych niezalogowanym użytkownikom.
 
 ## Budowanie i publikacja APK
 
-GitHub Actions → **CookForever Android app** buduje podpisany instalator:
-1. generuje natywny projekt Expo/Android,
-2. pobiera klucz podpisujący z chronionego endpointu Vercel przez GitHub OIDC,
-3. buduje wersję release,
-4. sprawdza podpis i identyfikator `pl.cookforever.mobile`,
-5. publikuje `CookForever.apk` w GitHub Releases.
+GitHub Actions → **CookForever Android app**:
+1. dekoduje i sprawdza kwadratową ikonę,
+2. generuje natywny projekt Expo/Android,
+3. pobiera klucz podpisujący z chronionego endpointu Vercel przez GitHub OIDC,
+4. buduje podpisany APK,
+5. sprawdza podpis i identyfikator `pl.cookforever.mobile`,
+6. publikuje plik `CookForever.apk` w GitHub Releases.
 
-Prywatny klucz i hasła są przechowywane jako zaszyfrowane zmienne Vercel i nigdy nie trafiają do publicznego repozytorium ani artefaktów CI. Kolejne wydania są podpisywane tym samym kluczem, więc Android może zainstalować aktualizację nad poprzednią wersją bez odinstalowywania.
-
-Zmiany wyglądu i funkcji strony są od razu widoczne w aplikacji WebView po odświeżeniu. Nowy APK jest potrzebny dla zmian natywnych, takich jak ikona, uprawnienia lub wersja WebView.
-
+Nowe wydanie publikowane jest po dodaniu lub zmianie pliku `native-app/RELEASE_TRIGGER` na gałęzi `main`. Klucz podpisujący i hasła nie trafiają do repozytorium ani artefaktów CI.
