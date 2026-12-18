@@ -11,12 +11,13 @@ import { homeTranslations, languageOptions, recipeDetailTranslations, type Langu
 
 const API = 'https://cookforever-pl.vercel.app';
 type Screen = 'home' | 'categories' | 'account' | 'detail' | 'login' | 'register' | 'admin' | 'languages';
+type RecipeStep = {id?:number;step_number?:number;description:string;image?:string|null;image_data?:string|null};
 type Recipe = {
-  id:number; title:string; description:string; ingredients:string; steps?:string|{step_number:number;description:string;image?:string|null;image_data?:string|null}[];
+  id:number; title:string; description:string; ingredients:string; steps?:string|RecipeStep[];
   image?:string|null; image_data?:string|null; has_image?:boolean; category?:string|null; category_names?:string[];
   prep_minutes:number|null; cook_minutes:number|null; servings:number|null; difficulty:string|null;
   published?:boolean; categories?:{id:number;name:string}[];
-  steps_data?:{id?:number;step_number:number;description:string;image_data?:string|null}[];
+  steps_data?:RecipeStep[];
 };
 type Category = {id:number;name:string;recipe_count?:number};
 type AdminData = {recipes:Recipe[];categories:Category[];appIcon?:string|null;logo?:string|null};
