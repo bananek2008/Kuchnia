@@ -146,7 +146,7 @@ export async function POST(request: Request) {
         if(!Number.isSafeInteger(recipeId)||recipeId<1) return NextResponse.json({error:'Nieprawidłowy przepis.'},{status:400});
         const found=await sql\`SELECT id FROM recipes WHERE id=\${recipeId} LIMIT 1\`;
         if(!found.length) return NextResponse.json({error:'Nie znaleziono przepisu.'},{status:404});
-        await sql\`UPDATE recipes SET title=\${title},description=\${description},ingredients=\${ingredients},steps=\${steps.join('\\n')},
+        await sql\`UPDATE recipes SET title=\${title},description=\${description},ingredients=\${ingredients},steps=\${steps.join('\n')},
           category_id=\${categories[0]??null},image_data=COALESCE(\${image},image_data),prep_minutes=\${prep},cook_minutes=\${cook},servings=\${servings},difficulty=\${difficulty}
           WHERE id=\${recipeId}\`;
         await sql\`DELETE FROM recipe_categories WHERE recipe_id=\${recipeId}\`;
