@@ -11,7 +11,7 @@ const API = 'https://cookforever-pl.vercel.app';
 type Screen = 'home' | 'categories' | 'account' | 'detail' | 'login' | 'register' | 'admin';
 type Recipe = {
   id:number; title:string; description:string; ingredients:string; steps?:string;
-  image?:string|null; image_data?:string|null; category?:string|null; category_names?:string[];
+  image?:string|null; image_data?:string|null; has_image?:boolean; category?:string|null; category_names?:string[];
   prep_minutes:number|null; cook_minutes:number|null; servings:number|null; difficulty:string|null;
   published?:boolean; categories?:{id:number;name:string}[];
   steps_data?:{step_number:number;description:string;image_data?:string|null}[];
@@ -209,7 +209,7 @@ export default function App() {
       cook_minutes:item.cook_minutes==null?'':String(item.cook_minutes),
       servings:item.servings==null?'':String(item.servings),difficulty:item.difficulty||'',
       category_ids:(item.categories||[]).map(c=>c.id),
-      steps:legacy.length?legacy:[''],image:imageOf(item)
+      steps:legacy.length?legacy:[''],image:null
     });
     setAdminTab('recipes');
   };
@@ -358,7 +358,7 @@ export default function App() {
             <Field label="Tytuł przepisu *" value={recipeForm.title} onChangeText={v=>setForm('title',v)} placeholder="Np. Domowe pierogi"/>
             <Field label="Krótki opis" value={recipeForm.description} onChangeText={v=>setForm('description',v)} placeholder="Co wyróżnia to danie?" multiline/>
             <Field label="Składniki *" value={recipeForm.ingredients} onChangeText={v=>setForm('ingredients',v)} placeholder={'300 g mąki\n2 jajka\n150 ml mleka'} multiline/>
-            <Text style={styles.fieldLabel}>Zdjęcie główne</Text>
+            <Text style={styles.fieldLabel}>Zdjęcie główne</Text><Text style={styles.muted}>Dotychczasowe zdjęcie pozostanie bez zmian, jeśli nie wybierzesz nowego.</Text>
             {recipeForm.image?<Image source={{uri:recipeForm.image}} style={styles.adminImagePreview}/>:null}
             <PrimaryButton title="Wybierz zdjęcie" secondary onPress={async()=>{const image=await pickImage();if(image)setForm('image',image);}}/>
             <View style={styles.formGrid}>
