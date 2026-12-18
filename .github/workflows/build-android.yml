@@ -5,9 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "native-app/**"
-      - ".github/workflows/build-android.yml"
-      - "public/cookforever-logo.webp"
+      - "native-app/RELEASE_TRIGGER"
 
 permissions:
   contents: write
