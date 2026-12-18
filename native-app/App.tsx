@@ -366,7 +366,7 @@ export default function App() {
   const renderDetail = () => {
     if(!selectedRecipe) return <View style={styles.emptyCard}><Text>Nie znaleziono przepisu.</Text></View>;
     const ingredients=String(selectedRecipe.ingredients||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-    const steps=selectedRecipe.steps_data?.length?selectedRecipe.steps_data:Array.isArray(selectedRecipe.steps)?selectedRecipe.steps:String(selectedRecipe.steps||'').split(/\r?\n/).filter(Boolean).map((description,index)=>({step_number:index+1,description,image_data:null}));
+    const steps=selectedRecipe.steps_data?.length?selectedRecipe.steps_data:Array.isArray(selectedRecipe.steps)?selectedRecipe.steps:String(selectedRecipe.steps||'').split(/\r?\n/).filter(Boolean).map((description,index)=>({step_number:index+1,description,image:null,image_data:null}));
     return <ScrollView style={styles.flex} contentContainerStyle={styles.detailContent}>
       {imageOf(selectedRecipe)?<Image source={{uri:imageOf(selectedRecipe)!}} style={styles.detailImage}/>:<View style={[styles.detailImage,styles.recipePlaceholder]}><Text style={styles.detailEmoji}>🍲</Text></View>}
       <View style={styles.detailHeader}><Text style={styles.eyebrow}>COOKFOREVER / {detailT.recipe}</Text><Text style={styles.detailTitle}>{selectedRecipe.title}</Text>{selectedRecipe.description?<Text style={styles.pageCopy}>{selectedRecipe.description}</Text>:null}
