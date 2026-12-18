@@ -171,6 +171,7 @@ export default function App() {
   const [adminRecipes,setAdminRecipes] = useState<Recipe[]>([]);
   const [adminTab,setAdminTab] = useState<'overview'|'recipes'|'categories'|'settings'>('overview');
   const [editingRecipeId,setEditingRecipeId] = useState<number|null>(null);
+  const [showRecipeForm,setShowRecipeForm] = useState(false);
   const [recipeForm,setRecipeForm] = useState<RecipeForm>(blankForm);
   const [adminBusy,setAdminBusy] = useState(false);
   const [categoryName,setCategoryName] = useState('');
@@ -193,11 +194,13 @@ export default function App() {
 
   const startNewRecipe = () => {
     setEditingRecipeId(null);
+    setShowRecipeForm(true);
     setRecipeForm({...blankForm,steps:['']});
     setAdminTab('recipes');
   };
   const startEditRecipe = (item:Recipe) => {
     setEditingRecipeId(item.id);
+    setShowRecipeForm(true);
     const itemSteps=(item.steps_data||[]).map(s=>s.description);
     const legacy=itemSteps.length?itemSteps:String(item.steps||'').split(/\r?\n/).filter(Boolean);
     setRecipeForm({
@@ -224,7 +227,7 @@ export default function App() {
           ingredients:recipeForm.ingredients.trim(),steps:recipeForm.steps.map(s=>s.trim()).filter(Boolean)
         }
       });
-      setRecipeForm(blankForm);setEditingRecipeId(null);
+      setRecipeForm(blankForm);setEditingRecipeId(null);setShowRecipeForm(false);
       await loadAdmin();await loadPublic(true);
       Alert.alert('Zapisano','Przepis został zapisany w bazie CookForever.');
     } catch(e){Alert.alert('Nie udało się zapisać',e instanceof Error?e.message:'Spróbuj ponownie.');}
@@ -282,11 +285,8 @@ export default function App() {
     <View style={styles.sectionHeading}><View><Text style={styles.sectionTitle}>Najnowsze przepisy</Text><Text style={styles.sectionSub}>{visibleRecipes.length} inspiracji do odkrycia</Text></View><Pressable onPress={()=>void loadPublic(true)}><Text style={styles.seeAll}>Odśwież ↻</Text></Pressable></View>
     {loading?<View style={styles.centerLoading}><ActivityIndicator size="large" color="#258344"/><Text style={styles.muted}>Ładowanie przepisów…</Text></View>:error?<View style={styles.emptyCard}><Text style={styles.emptyTitle}>Nie udało się połączyć</Text><Text style={styles.muted}>{error}</Text><PrimaryButton title="Spróbuj ponownie" onPress={()=>void loadPublic()}/></View>:visibleRecipes.length===0?
       <View style={styles.emptyCard}><Text style={styles.emptyEmoji}>🍲</Text><Text style={styles.emptyTitle}>{search?'Nie znaleziono przepisów':'Baza dopiero się rozgrzewa'}</Text><Text style={styles.muted}>{search?'Zmień nazwę dania lub składnik.':'Nowe przepisy pojawią się w tym miejscu.'}</Text></View>:
-      <FlatList data={visibleRecipes} keyExtractor={item=>String(item.id)} numColumns={2} renderItem={renderRecipeCard}
-        columnWrapperStyle={styles.recipeColumns} contentContainerStyle={styles.recipeList}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>{setRefreshing(true);void loadPublic(true);}} tintColor="#258344"/>}
-        scrollEnabled={false}/>}
-  </View>;
+      <View style={styles.recipeList}>{visibleRecipes.map((item,index)=>index%2===0?<View key={'recipe-row-'+index} style={styles.recipeColumns}>{renderRecipeCard({item})}{visibleRecipes[index+1]?renderRecipeCard({item:visibleRecipes[index+1]}):<View style={{flex:1}}/>}</View>:null)}</View>}
+  </ScrollView>;
 
   const renderCategories = () => <View style={styles.flex}>
     <View style={styles.pageIntro}><Text style={styles.eyebrow}>PORZĄDKUJ SMAKI</Text><Text style={styles.pageTitle}>Kategorie</Text><Text style={styles.pageCopy}>Wybierz kategorię i przeglądaj pasujące przepisy.</Text></View>
@@ -353,7 +353,7 @@ export default function App() {
           <PrimaryButton title="Zarządzaj przepisami" secondary onPress={()=>setAdminTab('recipes')}/>
         </>:null}
         {adminTab==='recipes'?<>
-          {editingRecipeId!==null||recipeForm.title||recipeForm.ingredients?<>
+          {showRecipeForm?<>
             <Text style={styles.adminSectionTitle}>{editingRecipeId?'Edytuj przepis':'Nowy przepis'}</Text>
             <Field label="Tytuł przepisu *" value={recipeForm.title} onChangeText={v=>setForm('title',v)} placeholder="Np. Domowe pierogi"/>
             <Field label="Krótki opis" value={recipeForm.description} onChangeText={v=>setForm('description',v)} placeholder="Co wyróżnia to danie?" multiline/>
@@ -373,7 +373,7 @@ export default function App() {
             {recipeForm.steps.map((step,index)=><View key={index} style={styles.stepForm}><Text style={styles.stepFormNumber}>{String(index+1).padStart(2,'0')}</Text><View style={styles.flex}><TextInput multiline value={step} onChangeText={v=>setForm('steps',recipeForm.steps.map((s,i)=>i===index?v:s))} placeholder={'Opis etapu '+(index+1)} placeholderTextColor="#9AA49A" style={[styles.input,styles.textarea]}/></View>{recipeForm.steps.length>1?<Pressable onPress={()=>setForm('steps',recipeForm.steps.filter((_,i)=>i!==index))}><Text style={styles.removeText}>Usuń</Text></Pressable>:null}</View>)}
             <PrimaryButton title="＋ Dodaj etap" secondary onPress={()=>setForm('steps',[...recipeForm.steps,''])}/>
             <PrimaryButton title={adminBusy?'Zapisywanie…':'Zapisz przepis'} onPress={()=>void saveRecipe()} disabled={adminBusy}/>
-            <PrimaryButton title="Anuluj edycję" secondary onPress={()=>{setRecipeForm(blankForm);setEditingRecipeId(null);}}/>
+            <PrimaryButton title="Anuluj edycję" secondary onPress={()=>{setRecipeForm(blankForm);setEditingRecipeId(null);setShowRecipeForm(false);}}/>
           </>:<>
             <View style={styles.sectionHeading}><View><Text style={styles.adminSectionTitle}>Baza przepisów</Text><Text style={styles.muted}>{adminRecipes.length} pozycji</Text></View><Pressable onPress={startNewRecipe}><Text style={styles.seeAll}>＋ Dodaj</Text></Pressable></View>
             {adminRecipes.map(item=><View key={item.id} style={styles.adminRecipeRow}><View style={styles.flex}><Text style={styles.adminRecipeName}>{item.title}</Text><Text style={styles.muted}>{item.published?'Opublikowany':'Wersja robocza'}</Text></View><Pressable onPress={()=>startEditRecipe(item)}><Text style={styles.actionLink}>Edytuj</Text></Pressable><Pressable onPress={()=>void adminAction('recipe.publish',{id:item.id,published:!item.published})}><Text style={styles.actionLink}>{item.published?'Ukryj':'Publikuj'}</Text></Pressable><Pressable onPress={()=>Alert.alert('Usunąć przepis?',item.title,[{text:'Anuluj',style:'cancel'},{text:'Usuń',style:'destructive',onPress:()=>void adminAction('recipe.delete',{id:item.id})}])}><Text style={styles.removeText}>Usuń</Text></Pressable></View>)}
@@ -448,7 +448,7 @@ const styles=StyleSheet.create({
   chipText:{fontSize:12,fontWeight:'700',color:'#617162'},
   chipTextActive:{color:'#FFFFFF'},
   recipeList:{paddingHorizontal:14,paddingBottom:20},
-  recipeColumns:{gap:10},
+  recipeColumns:{flexDirection:'row',gap:10},
   recipeCard:{flex:1,backgroundColor:'#FFFFFF',borderRadius:19,overflow:'hidden',marginBottom:11,borderWidth:1,borderColor:'#E9EEE7'},
   cardPressed:{opacity:.86,transform:[{scale:.985}]},
   recipeImage:{width:'100%',height:125,backgroundColor:'#E6F0E3'},
