@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, Alert, FlatList, Image, KeyboardAvoidingView, Platform,
+  ActivityIndicator, Alert, BackHandler, FlatList, Image, KeyboardAvoidingView, Platform,
   Pressable, RefreshControl, SafeAreaView, ScrollView, StatusBar, StyleSheet,
   Text, TextInput, View
 } from 'react-native';
@@ -116,6 +116,16 @@ export default function App() {
   },[]);
 
   useEffect(()=>{void loadPublic();},[loadPublic]);
+  useEffect(()=>{
+    const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{
+      if(screen==='admin'){setScreen('account');return true;}
+      if(screen==='detail'){setScreen('home');return true;}
+      if(screen==='login'||screen==='register'){setScreen('account');return true;}
+      if(screen==='categories'||screen==='account'){setScreen('home');return true;}
+      return false;
+    });
+    return ()=>subscription.remove();
+  },[screen]);
   useEffect(()=>{if(screen==='admin'&&isAdmin) void loadAdmin();},[screen,isAdmin]);
 
   const loadAdmin = async () => {
@@ -403,7 +413,7 @@ export default function App() {
     <View style={styles.topbar}>
       {screen==='detail'||screen==='login'||screen==='register'||screen==='admin'
         ? <Pressable onPress={()=>setScreen(screen==='detail'?'home':screen==='admin'?'account':'account')} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
-        : <View style={styles.brandIcon}><Text style={styles.brandEmoji}>🥦</Text></View>}
+        : <View style={styles.brandIcon}><Image source={require("./assets/icon.png")} style={{width:42,height:42,borderRadius:14}} /></View>}
       <View style={styles.brandTextWrap}><Text style={styles.brandName}>CookForever</Text><Text style={styles.brandTagline}>{screenTitle}</Text></View>
       {screen==='home'?<Pressable onPress={()=>void loadPublic(true)} style={styles.refreshButton}><Text style={styles.refreshGlyph}>↻</Text></Pressable>:null}
     </View>
