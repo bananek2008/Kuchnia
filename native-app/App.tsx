@@ -270,7 +270,7 @@ export default function App() {
     </Pressable>
   );
 
-  const renderHome = () => <View style={styles.flex}>
+  const renderHome = () => <ScrollView style={styles.flex} contentContainerStyle={{paddingBottom:26}}> 
     <View style={styles.hero}>
       <View style={styles.heroTop}><Text style={styles.eyebrow}>TWOJA KULINARNA PRZESTRZEŃ</Text><Text style={styles.heroBadge}>🥦</Text></View>
       <Text style={styles.heroTitle}>Gotuj. Odkrywaj.{"\n"}Smakuj więcej.</Text>
